@@ -1,0 +1,337 @@
+C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\generate_blender.py:27: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:02.391  image.write      | ERROR OpenImageIO write failed: Could not open file "\.thumbnails\large\blender_12304_4fb334be56a72a984c1ce5ad8f235bf3.png.png"
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\C221-15\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions').
+Info: Saved as "humanoid.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+16:29:19 | INFO: Starting glTF 2.0 export
+16:29:19 | INFO: Extracting primitive: Cube
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cube.002
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Sphere.001
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Sphere.002
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Sphere.003
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Sphere
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cube.005
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cube.006
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone.008
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cube.004
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cube.001
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cube.003
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone.001
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone.005
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone.004
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone.003
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone.007
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone.002
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Extracting primitive: Cone.006
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Finished glTF 2.0 export in 0.6662063598632812 s
+
+16:29:19 | INFO: Starting glTF 2.0 export
+16:29:19 | INFO: Extracting primitive: Cube.007
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Finished glTF 2.0 export in 0.008812665939331055 s
+
+16:29:19 | INFO: Starting glTF 2.0 export
+16:29:19 | INFO: Extracting primitive: Sphere.004
+16:29:19 | INFO: Primitives created: 1
+16:29:19 | INFO: Finished glTF 2.0 export in 0.014855384826660156 s
+
+16:29:19 | INFO: Starting glTF 2.0 export
+16:29:20 | INFO: Extracting primitive: Sphere.005
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Finished glTF 2.0 export in 0.008727312088012695 s
+
+16:29:20 | INFO: Starting glTF 2.0 export
+16:29:20 | INFO: Extracting primitive: Cube.008
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Finished glTF 2.0 export in 0.010376214981079102 s
+C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\generate_blender.py:27: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:03.875  image.write      | ERROR OpenImageIO write failed: Could not open file "\.thumbnails\large\blender_12304_85f6c50ed934c283d7391d22c81612c8.png.png"
+
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\C221-15\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions').
+Info: Saved as "quadruped.blend"
+16:29:20 | INFO: Starting glTF 2.0 export
+16:29:20 | INFO: Extracting primitive: Sphere
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere.001
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.001
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.002
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere.002
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere.003
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.003
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.004
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.002
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.005
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.006
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.003
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.007
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.008
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.004
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.009
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.010
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.005
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.001
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.011
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Finished glTF 2.0 export in 0.4799833297729492 s
+
+16:29:20 | INFO: Starting glTF 2.0 export
+16:29:20 | INFO: Extracting primitive: Sphere.004
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Finished glTF 2.0 export in 0.010301589965820312 s
+
+16:29:20 | INFO: Starting glTF 2.0 export
+16:29:20 | INFO: Extracting primitive: Cone.012
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Finished glTF 2.0 export in 0.01023411750793457 s
+00:04.594  image.write      | ERROR OpenImageIO write failed: Could not open file "\.thumbnails\large\blender_12304_da75b8d6e730a6dd819d287a9419a52a.png.png"
+
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\C221-15\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions').
+Info: Saved as "flying.blend"
+16:29:20 | INFO: Starting glTF 2.0 export
+16:29:20 | INFO: Extracting primitive: Cone
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere.001
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere.002
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere.004
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.001
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.002
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.003
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.004
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.006
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.007
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.008
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.009
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.005
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube.010
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.001
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cone.002
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Cube
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere.003
+16:29:20 | INFO: Primitives created: 1
+16:29:20 | INFO: Extracting primitive: Sphere.005
+16:29:20 | INFO: Primitives created: 1
+16:29:21 | INFO: Finished glTF 2.0 export in 0.6121087074279785 s
+
+16:29:21 | INFO: Starting glTF 2.0 export
+16:29:21 | INFO: Extracting primitive: Sphere.006
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Finished glTF 2.0 export in 0.009890556335449219 s
+00:05.547  image.write      | ERROR OpenImageIO write failed: Could not open file "\.thumbnails\large\blender_12304_fb3205bc1ffcea3cffc0fc6883943cdc.png.png"
+
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\C221-15\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions').
+Info: Saved as "residential.blend"
+16:29:21 | INFO: Starting glTF 2.0 export
+16:29:21 | INFO: Extracting primitive: Cube.039
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Sphere.002
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.036
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cone.005
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cone.006
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.026
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.027
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.038
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.021
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.022
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.023
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.024
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.025
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.020
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.012
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.013
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.037
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cone.004
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Sphere.001
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.028
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.030
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.029
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.031
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.014
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cone
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cone.001
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cone.002
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cone.003
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.034
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.035
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.016
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.017
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.018
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.019
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.015
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.009
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.010
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.011
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.006
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.007
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.008
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.002
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.003
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.004
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.001
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.005
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.032
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Sphere
+16:29:21 | INFO: Primitives created: 1
+16:29:21 | INFO: Extracting primitive: Cube.033
+16:29:21 | INFO: Primitives created: 1
+16:29:22 | INFO: Finished glTF 2.0 export in 0.09161877632141113 s
+00:05.797  image.write      | ERROR OpenImageIO write failed: Could not open file "\.thumbnails\large\blender_12304_60aae3da59fdaf59eba6a197e9ca9d68.png.png"
+
+Extensions: writing cache failed ([WinError 5] 액세스가 거부되었습니다: 'C:\\Users\\C221-15\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions').
+Info: Saved as "environment.blend"
+16:29:22 | INFO: Starting glTF 2.0 export
+16:29:22 | INFO: Extracting primitive: Cone.004
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.007
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.008
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.009
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.011
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.010
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.006
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.005
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cone.003
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.001
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.002
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cone.002
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Sphere
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Sphere.001
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cone.001
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cone
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.003
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Extracting primitive: Cube.004
+16:29:22 | INFO: Primitives created: 1
+16:29:22 | INFO: Finished glTF 2.0 export in 0.04866290092468262 s
+
+CITY_MODULAR_ASSETS_COMPLETE C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

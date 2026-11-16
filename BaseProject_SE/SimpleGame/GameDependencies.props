@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Keep the existing Windows solution buildable without CMake or prebuilt libraries. -->
+  <PropertyGroup>
+    <GameThirdParty>$(MSBuildThisFileDirectory)..\..\ThirdParty\</GameThirdParty>
+    <GameGlfw>$(GameThirdParty)glfw-3.4\</GameGlfw>
+    <GameGlew>$(GameThirdParty)glew-2.2.0\</GameGlew>
+    <GameResource>$(MSBuildThisFileDirectory)..\..\resource\</GameResource>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(GameGlfw)include;$(GameGlew)include;$(GameThirdParty)stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>GLEW_STATIC;GLEW_NO_GLU;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary Condition="'$(UseDebugLibraries)'=='true'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(UseDebugLibraries)'!='true'">MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>opengl32.lib;gdi32.lib;user32.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="$(GameGlfw)src\context.c;$(GameGlfw)src\init.c;$(GameGlfw)src\input.c;$(GameGlfw)src\monitor.c;$(GameGlfw)src\platform.c;$(GameGlfw)src\vulkan.c;$(GameGlfw)src\window.c;$(GameGlfw)src\egl_context.c;$(GameGlfw)src\osmesa_context.c;$(GameGlfw)src\null_init.c;$(GameGlfw)src\null_monitor.c;$(GameGlfw)src\null_window.c;$(GameGlfw)src\null_joystick.c;$(GameGlfw)src\win32_module.c;$(GameGlfw)src\win32_time.c;$(GameGlfw)src\win32_thread.c;$(GameGlfw)src\win32_init.c;$(GameGlfw)src\win32_joystick.c;$(GameGlfw)src\win32_monitor.c;$(GameGlfw)src\win32_window.c;$(GameGlfw)src\wgl_context.c">
+      <CompileAs>CompileAsC</CompileAs>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PreprocessorDefinitions>_GLFW_WIN32;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>false</SDLCheck>
+    </ClCompile>
+    <ClCompile Include="$(GameGlew)src\glew.c">
+      <CompileAs>CompileAsC</CompileAs>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>false</SDLCheck>
+    </ClCompile>
+    <GameRuntimeSprite Include="$(GameResource)city_modular_v1\runtime\*.rgba" />
+    <GameRuntimeFont Include="$(GameResource)fonts\NotoSansKR.ttf;$(GameResource)fonts\OFL.txt" />
+  </ItemGroup>
+  <Target Name="StageGameResources" AfterTargets="Build">
+    <Error Condition="'@(GameRuntimeSprite)' == ''" Text="Bundled runtime sprites are missing." />
+    <Copy SourceFiles="@(GameRuntimeSprite)"
+          DestinationFolder="$(OutDir)resource\city_modular_v1\runtime"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(GameRuntimeFont)"
+          DestinationFolder="$(OutDir)resource\fonts"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(GameThirdParty)THIRD_PARTY_NOTICES.txt"
+          DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(GameGlfw)LICENSE.md;$(GameGlew)LICENSE.txt;$(GameThirdParty)stb\LICENSE"
+          DestinationFiles="$(OutDir)licenses\GLFW-LICENSE.md;$(OutDir)licenses\GLEW-LICENSE.txt;$(OutDir)licenses\stb-LICENSE.txt"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

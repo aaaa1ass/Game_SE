@@ -1,0 +1,15 @@
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/game_glew.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/SimpleGame.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/GameResources.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/PortableFontChecks.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/RUN_TESTS.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/INSTALL.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/ALL_BUILD.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/ZERO_CHECK.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/ThirdParty/glfw-3.4/CMakeFiles/RUN_TESTS.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/ThirdParty/glfw-3.4/CMakeFiles/INSTALL.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/ThirdParty/glfw-3.4/CMakeFiles/ALL_BUILD.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/ThirdParty/glfw-3.4/src/CMakeFiles/glfw.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/ThirdParty/glfw-3.4/src/CMakeFiles/update_mappings.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/ThirdParty/glfw-3.4/src/CMakeFiles/RUN_TESTS.dir
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/ThirdParty/glfw-3.4/src/CMakeFiles/INSTALL.dir

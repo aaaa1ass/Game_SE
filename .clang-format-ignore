@@ -1,0 +1,6 @@
+BaseProject_SE/SimpleGame/Dependencies/**
+BaseProject_SE/.vs/**
+BaseProject_SE/**/Debug/**
+BaseProject_SE/**/Release/**
+ThirdParty/**
+.build-check/**

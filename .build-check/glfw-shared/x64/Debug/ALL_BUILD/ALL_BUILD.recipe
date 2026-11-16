@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <ProjectOutputs>
+    <ProjectOutput>
+      <FullPath>C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-shared\x64\Debug\ZERO_CHECK</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-shared\bin\Debug\glew32.dll</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-shared\bin\Debug\glfw3.dll</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-shared\bin\Debug\SimpleGame.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-shared\x64\Debug\GameResources</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-shared\bin\Debug\PortableFontChecks.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-shared\x64\Debug\ALL_BUILD</FullPath>
+    </ProjectOutput>
+  </ProjectOutputs>
+  <ContentFiles />
+  <SatelliteDlls />
+  <NonRecipeFileRefs />
+</Project>

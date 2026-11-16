@@ -1,0 +1,5 @@
+# CMake generation dependency list for this directory.
+C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/cmake.verify_globs
+C:/Users/C221-15/Documents/GitHub/Game_SE/ThirdParty/glfw-3.4/CMake/glfw3.pc.in
+C:/Users/C221-15/Documents/GitHub/Game_SE/ThirdParty/glfw-3.4/src/CMakeLists.txt
+C:/Users/C221-15/Documents/GitHub/Game_SE/ThirdParty/glfw-3.4/src/glfw.rc.in

@@ -1,10 +1,22 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\C221-15\\Downloads\\BaseProject_SE\\",
+  "WorkspaceRootPath": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|C:\\Users\\C221-15\\Downloads\\BaseProject_SE\\SimpleGame\\Renderer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "AbsoluteMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\Renderer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|solutionrelative:SimpleGame\\Renderer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\SimpleGame.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|solutionrelative:SimpleGame\\SimpleGame.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\Actor.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|solutionrelative:SimpleGame\\Actor.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\RenderResources.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{25179D6C-FA85-4619-8EDB-AC241382F6CA}|SimpleGame\\SimpleGame.vcxproj|solutionrelative:SimpleGame\\RenderResources.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     }
   ],
   "DocumentGroupContainers": [
@@ -14,17 +26,53 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 3,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Actor.h",
+              "DocumentMoniker": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\Actor.h",
+              "RelativeDocumentMoniker": "SimpleGame\\Actor.h",
+              "ToolTip": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\Actor.h",
+              "RelativeToolTip": "SimpleGame\\Actor.h",
+              "ViewState": "AgIAAHIAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-09-21T06:16:18.73Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "SimpleGame.cpp",
+              "DocumentMoniker": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\SimpleGame.cpp",
+              "RelativeDocumentMoniker": "SimpleGame\\SimpleGame.cpp",
+              "ToolTip": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\SimpleGame.cpp",
+              "RelativeToolTip": "SimpleGame\\SimpleGame.cpp",
+              "ViewState": "AgIAAJMAAAAAAAAAAADwv5oAAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-09-21T06:14:42.628Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "RenderResources.h",
+              "DocumentMoniker": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\RenderResources.h",
+              "RelativeDocumentMoniker": "SimpleGame\\RenderResources.h",
+              "ToolTip": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\RenderResources.h",
+              "RelativeToolTip": "SimpleGame\\RenderResources.h",
+              "ViewState": "AgIAAMAAAAAAAAAAAAAAAAgAAAAOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-09-09T08:16:36.947Z"
+            },
             {
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "Renderer.cpp",
-              "DocumentMoniker": "C:\\Users\\C221-15\\Downloads\\BaseProject_SE\\SimpleGame\\Renderer.cpp",
+              "DocumentMoniker": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\Renderer.cpp",
               "RelativeDocumentMoniker": "SimpleGame\\Renderer.cpp",
-              "ToolTip": "C:\\Users\\C221-15\\Downloads\\BaseProject_SE\\SimpleGame\\Renderer.cpp",
+              "ToolTip": "C:\\Users\\C221-15\\Documents\\GitHub\\Game_SE\\BaseProject_SE\\SimpleGame\\Renderer.cpp",
               "RelativeToolTip": "SimpleGame\\Renderer.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAJkAAAAAAAAAAAAAAJwAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-09-07T05:05:54.919Z",
               "EditorCaption": ""

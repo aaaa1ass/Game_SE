@@ -1,0 +1,64 @@
+{
+  "valid": true,
+  "assets": 24,
+  "animated": [
+    {
+      "name": "humanoid_gray_idle",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 6
+    },
+    {
+      "name": "humanoid_gray_walk",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 8
+    },
+    {
+      "name": "humanoid_gray_attack",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 7
+    },
+    {
+      "name": "humanoid_brown_idle",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 6
+    },
+    {
+      "name": "humanoid_brown_walk",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 8
+    },
+    {
+      "name": "humanoid_brown_attack",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 7
+    },
+    {
+      "name": "quadruped_base_idle",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 6
+    },
+    {
+      "name": "quadruped_base_walk",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 8
+    },
+    {
+      "name": "flying_base_idle",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 7
+    },
+    {
+      "name": "flying_base_walk",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 8
+    },
+    {
+      "name": "flying_base_fly",
+      "nonempty_cells": 32,
+      "unique_first_direction_frames": 8
+    }
+  ],
+  "bytes": 28967488,
+  "source_hashes_unchanged": true,
+  "humanoid_shoulder_relax_degrees": 35
+}

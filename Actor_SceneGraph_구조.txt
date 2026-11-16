@@ -1,0 +1,110 @@
+Game_SE Actor / Scene Graph 구조
+갱신일: 2026-09-28
+
+1. 현재 적용 범위
+튜토리얼과 레벨 1 모두 SceneGraph가 월드 Actor와 데이터를 소유한다.
+플레이어, NPC, 적, 건물·나무·가로등·전화 부스·차량, 비둘기·고양이,
+드롭 아이템, 떠오르는 피해·경험치 글자를 각각 Actor로 생성한다.
+지형·도로·물웅덩이·바닥 장식은 Terrain 배치 Actor로 묶어 관리한다.
+빗방울은 개별 Actor가 아니라 Rain 효과 Actor의 입자로 관리한다.
+공격 궤적과 레벨 상승 효과는 플레이어의 자식 Actor다.
+목표 표식도 Actor이며 현재 목표 Actor에 연결된다.
+창문·문·팔다리 같은 모델의 부품은 소유 Actor의 모델 내부 형상이다.
+그림자·광원 번짐·적 체력 막대는 소유 Actor의 렌더링 패스에 포함된다.
+고정 HUD·대화창·메뉴·가방창은 월드 Actor가 아닌 UI 계층으로 유지한다.
+카메라와 후처리는 렌더링 시스템이다.
+
+2. 소유권과 데이터
+Game이 각 세션의 SceneGraph를 소유하며 튜토리얼과 레벨 1의 SceneGraph는 별개다.
+ActorData<T> 컴포넌트가 기존 Prop, Person, Animal, Enemy, Drop 등의 데이터를 소유한다.
+props, people, animals, enemies, drops, numbers는 이제 std::vector 객체 저장소가 아니다.
+ActorList<T>는 SceneGraph의 ActorId를 보관하는 타입별 조회 뷰다.
+clear/erase는 SceneGraph::Destroy를 호출하고 push_back은 Actor를 생성한다.
+맵 생성기의 models 배열과 캐시 생성용 복사본은 배치 전 설계 데이터이며 살아 있는 객체가 아니다.
+Actor가 생성된 뒤의 위치는 Actor의 Transform에만 존재한다.
+Coordinate는 기존 x/y 접근을 Actor의 월드 위치 조회·설정으로 연결하는 호환 뷰다.
+따라서 부모 Actor를 움직이면 게임 로직에서도 변경된 월드 좌표를 읽는다.
+Coordinate/Point/Prop 복사는 바인딩을 복제하지 않고 독립적인 값으로 복사한다.
+렌더러가 캐시 생성용 복사본의 좌표를 0으로 바꾸어도 실제 Actor는 이동하지 않는다.
+Game.player도 같은 Actor를 가리키는 비소유 좌표 뷰다.
+
+3. 사용 예시
+아래 코드는 level이 LevelOne 인스턴스일 때의 C++ 예시다.
+
+auto buildingId = level.props.IdAt(0);
+auto& district = level.scene.Spawn("District");
+level.scene.Attach(buildingId, district.Id());
+district.localTransform.position = {3, 2, 0};
+
+level.scene.SetWorldPosition(buildingId, {10, 12, 0});
+level.scene.Find(buildingId)->visible = false;
+level.scene.Find(buildingId)->active = false;
+level.scene.Destroy(buildingId);
+
+IdAt은 현재 활성 객체 뷰에서의 순번을 ID로 변환한다.
+반복해서 같은 객체를 참조할 때에는 순번 대신 ActorId를 저장한다.
+ActorId는 해당 SceneGraph 안에서만 유효하다.
+삭제 이후에는 Find가 nullptr이므로 조회 결과를 확인한다.
+
+4. 변환과 활성 상태
+Transform은 부모 기준 위치(x, y, z), Z축 회전(라디안), 축별 크기다.
+World(id)는 조상 변환을 합성한다. 비균일 크기와 회전 조합의 전단도 보존한다.
+Attach는 로컬 변환을 유지하므로 부모를 바꾸면 월드 위치가 달라질 수 있다.
+NoActor를 부모로 지정하면 최상위로 분리한다.
+자기 자신이나 자기 자손에 연결하는 순환 계층은 거부한다.
+SetWorldPosition은 부모 역변환을 사용한다. 역변환할 수 없는 경우 false를 반환한다.
+호환 좌표 뷰에서 역변환 불가능한 위치를 쓰면 이동하지 않는다.
+active=false는 자손의 게임플레이 조회와 렌더링을 모두 중지한다.
+visible=false는 렌더링만 숨기며 충돌·게임플레이는 유지한다.
+적의 사망 대기 상태는 부활 타이머가 필요하므로 Actor를 비활성화하지 않는다.
+살아 있는 여부는 전투 데이터로 판단한다.
+
+5. 충돌과 게임플레이
+튜토리얼의 충돌, 레벨 1의 이동·공격 시야·아이템 획득·적 경로 탐색은
+SceneGraph에 남아 있는 활성 Prop Actor의 월드 변환을 기준으로 장애물을 조회한다.
+이동·회전·크기 변경된 건물은 변환된 사각형으로 충돌한다.
+삭제하거나 비활성화한 건물의 과거 타일은 장애물로 남지 않는다.
+경로 탐색은 조회한 보행 셀 상태를 한 번 수집한 뒤 거리를 계산한다.
+초기 랜덤 배치의 연결성 검사는 기존 생성 단계에서 유지한다.
+런타임에 사용자가 장애물을 임의로 이동해 길을 막는 것까지 자동으로 되돌리지는 않는다.
+Terrain Actor는 바닥의 시각 배치이며 게임 구역의 바깥 경계 규칙과는 별개다.
+NPC·적의 home/waypoint는 AI의 월드 목적지 데이터이고 별도 화면 오브젝트가 아니다.
+게임 규칙 자체는 Game/LevelOne 시스템이 Actor 소유 데이터를 갱신한다.
+모든 행동을 개별 Update 컴포넌트로 분해하는 추가 리팩터링은 필수 전제는 아니다.
+
+6. 렌더링과 캐시
+CityPresentation과 LevelPresentation은 SceneGraph::RenderOrder의 Actor 목록에서
+값 기반 RenderFrame을 작성하고, OpenGLRenderer가 이 명령만 소비한다.
+렌더러는 SceneGraph나 Actor를 직접 조회하지 않는다. 자세한 내용은 렌더러_분리_구조.txt를 따른다.
+지형 → 월드 객체 → 전투 효과 → 비 → 떠오르는 글자 순서의 렌더 레이어를 사용한다.
+월드 객체끼리는 계층 순서가 아니라 월드 깊이로 정렬한다.
+건물 깊이는 변환된 바닥 사각형의 가장 앞쪽 지점을 기준으로 계산한다.
+현재 렌더러의 높이는 화면 픽셀 기반이므로 WorldVisual의 깊이 높이 가중치는 1/16이다.
+WorldVisual은 역할, 레이어, 모델 리소스 키와 모델 바닥 크기를 제공한다.
+캐릭터·소품·동물·아이템 렌더 함수는 기존 공유 모델 캐시를 재사용한다.
+Actor마다 텍스처를 새로 생성하거나 파일을 중복 저장하지 않는다.
+현재 모델은 2.5D로 구운 이미지다. Actor 회전·크기 변경은 투영된 이미지의 아핀 변환이다.
+실제 3D 메시처럼 회전할 때 새로운 옆면이 생성되는 방식은 아니다.
+동물의 비행 높이는 Actor의 z 위치에 연결된다.
+Terrain과 Rain은 배치/입자 시스템 단위 Actor로서 표시·활성·변환을 제어한다.
+
+7. 수명 관리
+Destroy는 Actor와 자손을 즉시 조회 대상에서 제외한다.
+메모리는 업데이트 종료 또는 FlushDestroyed 시점에 해제한다.
+SceneGraph 업데이트 중 생성된 Actor와 컴포넌트는 다음 업데이트부터 실행한다.
+업데이트 중 삭제된 Actor의 후속 컴포넌트는 실행하지 않는다.
+아이템 획득은 해당 Actor만 제거하며 다른 아이템의 ID를 변경하지 않는다.
+떠오르는 글자 만료도 생존 Actor의 데이터를 앞쪽으로 복사하지 않고 해당 Actor를 삭제한다.
+새 게임은 SceneGraph를 비우고 Actor를 다시 생성하며 기존 ID를 재사용하지 않는다.
+플레이어 삭제 이후 재시작 시 효과 Actor도 새 플레이어 아래 다시 생성한다.
+일시정지 중에는 컴포넌트 업데이트를 호출하지 않고 삭제 정리만 수행한다.
+빌드와 무관하게 단일 게임 스레드에서 사용한다.
+
+8. 검사 및 남은 확인
+SceneGraphChecks.cpp: 계층, 변환, 활성 상태, 정렬, 삭제 및 생성 시점 검사.
+WorldActorChecks.cpp: 실제 게임 객체 소유권, 부모 이동, 충돌 이동,
+캐시용 독립 복사, 아이템 ID 보존, 글자 만료, 플레이어 삭제 후 재시작 검사.
+LevelOneChecks.cpp: 기존 공격·아이템·경험치·능력치 검사. 벽 생성도 Actor 방식으로 변경했다.
+검사 소스들은 별도 C++14 이상 콘솔 대상으로 사용하며 게임 실행 파일과 main을 섞지 않는다.
+이번 변경에서 Codex는 빌드·검사 실행·게임 실행·화면 확인·Git 작업을 수행하지 않았다.
+사용자는 두 모드의 화면, 조작, 사냥·성장, 재시작, 계층 이동·숨김·삭제 결과를 확인한다.

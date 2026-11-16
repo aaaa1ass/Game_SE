@@ -1,0 +1,38 @@
+성능 및 셰이더 오류 로그 수집
+
+게임을 새로 빌드한 뒤 문제가 발생하는 동작을 재현한다.
+기본적으로 %LOCALAPPDATA%\Game_SE\Profiles 에 JSONL 로그가 생성된다.
+게임 CMD 콘솔에도 약 1초마다 [PERF] 요약을 출력한다.
+FPS, 프레임 평균/p95/최댓값, CPU 구간별 호출당 평균, 지연 수집된 GPU 평균을 표시한다.
+장면 전환 및 종료 시에도 요약을 출력한다. 표본이 없는 GPU는 no samples로 표시한다.
+CPU 구간은 포괄 시간이므로 서로 더하지 않는다. 콘솔 출력 비용도 게임 실행에 포함된다.
+셰이더 오류와 경고는 같은 콘솔의 stderr에 즉시 출력한다.
+콘솔에 Performance JSONL: 로 현재 파일 경로를 출력한다.
+GAME_SE_PROFILE=0 설정 시 파일 계측이 비활성화되므로 해당 설정을 제거한다.
+
+셰이더 로그
+shader_diagnostic 이벤트에 label, stage, success, driver_log, timestamp_ms를 기록한다.
+후처리 및 레벨 효과 셰이더의 vertex/fragment 컴파일과 프로그램 링크를 포함한다.
+컴파일 실패 시 source에 실제 GLSL 소스를 기록한다. 개행은 JSON 문자열로 보존한다.
+드라이버 오류 전문과 성공 시 경고도 기록한다. 콘솔에도 오류·경고를 출력한다.
+정상 컴파일·링크도 success=true로 남겨 후처리 활성화 여부 판단을 돕는다.
+세션 메타데이터의 gl_vendor/glsl_version은 GPU 드라이버와 언어 버전을 나타낸다.
+매 프레임 셰이더 검사나 동기 GPU 대기를 추가하지 않는다.
+미사용 구형 Renderer.cpp 경로는 이번 로그 연결 대상이 아니다.
+
+수집
+저장소 루트에서 다음 명령으로 최신 실행 세션을 수집한다.
+powershell -NoProfile -ExecutionPolicy Bypass -File Monitoring/collect_logs.ps1
+Diagnostics 하위 새 폴더에 같은 세션의 JSONL 파일과 summary.txt를 복사한다.
+원본 로그는 보존한다. 실행 중 수집한 마지막 미완성 행은 요약에서 제외한다.
+정확한 전체 세션 수집은 게임 정상 종료 후 수행한다.
+
+summary.txt는 정지 상태를 제외하고 장면별 프레임 간격과 FPS, GPU 평균,
+주요 CPU 포괄 시간 및 셰이더 진단 기록을 출력한다.
+CPU 부모·자식 시간을 합산하지 않는다. GPU 표본은 늦게 수집되며 CPU와 구분한다.
+Debug/Release, 시드, 창 크기, 전환·재시작 부하를 구분하여 원본 JSONL을 해석한다.
+최신 세션에 셰이더 진단이 없으면 새 코드로 재빌드한 실행 로그가 필요하다.
+
+2026-10-14 수정
+후처리 GLSL의 hi/lo 계산에서 각각 누락된 닫는 괄호 하나를 복원했다.
+빌드·게임 실행 및 수정 이후 드라이버 컴파일 결과는 사용자가 확인한다.

@@ -1,0 +1,24 @@
+^C:\USERS\C221-15\DOCUMENTS\GITHUB\GAME_SE\.BUILD-CHECK\GLFW-SHARED\CMAKEFILES\1B03807B65F9FAC21EE9AB4EA4D5A163\GAMERESOURCES.RULE
+setlocal
+"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -E make_directory C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/bin/Debug/resource/city_modular_v1/runtime C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/bin/Debug/resource/fonts
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -E copy_if_different C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/bollard.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/bottle.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/building_0.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/building_1.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/cabinet.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/crate.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/flying_base_fly.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/flying_base_idle.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/flying_base_walk.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/humanoid_brown_attack.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/humanoid_brown_idle.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/humanoid_brown_walk.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/humanoid_gray_attack.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/humanoid_gray_idle.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/humanoid_gray_walk.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/kiosk.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/lamp.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/pavement.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/quadruped_base_idle.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/quadruped_base_walk.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/road.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/table.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/tree.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/resource/city_modular_v1/runtime/washer.rgba C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/bin/Debug/resource/city_modular_v1/runtime
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -E copy_if_different C:/Users/C221-15/Documents/GitHub/Game_SE/resource/fonts/NotoSansKR.ttf C:/Users/C221-15/Documents/GitHub/Game_SE/resource/fonts/OFL.txt C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/bin/Debug/resource/fonts
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\C221-15\DOCUMENTS\GITHUB\GAME_SE\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -SC:/Users/C221-15/Documents/GitHub/Game_SE -BC:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared --check-stamp-file C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

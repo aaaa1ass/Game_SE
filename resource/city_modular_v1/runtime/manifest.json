@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "format": "GSESPR01 RGBA8 premultiplied bottom-up",
+  "humanoid_shoulder_relax_degrees": 35,
+  "source_hashes": {
+    "dwelling_example.blend": "db87e5a72135b3e424954678680a94d96880f39b9ff62b8d84a5fa6fb3d2eeff",
+    "environment.blend": "e89daad13b0d4f5062d9504c0c46cdd54f5f444978ed6b5aec77692158084d09",
+    "flying.blend": "4f1e250d96166d69a8e36b0dfd8e1ff4a2e7f911a98e2004e541c223415cba31",
+    "humanoid.blend": "eefd0e7e2256acf30de95f589233dcf06e198cd57e6c9acff94cd8dfdf4798a9",
+    "quadruped.blend": "271067ae1bef958e630ffa677622bf08539268b27e21ed5b2e74f507994042df",
+    "residential.blend": "6d5eb90607a1492f8f37cbfecb1a51c9aff6805bfce64c5ffb8e0c75ddfa534b"
+  },
+  "assets": {
+    "tree": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "environment.blend",
+      "cells": null
+    },
+    "lamp": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "environment.blend",
+      "cells": null
+    },
+    "bollard": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "environment.blend",
+      "cells": null
+    },
+    "road": {
+      "width": 128,
+      "height": 128,
+      "foot": [
+        0,
+        0
+      ],
+      "source": "environment.blend",
+      "cells": null
+    },
+    "pavement": {
+      "width": 128,
+      "height": 128,
+      "foot": [
+        0,
+        0
+      ],
+      "source": "environment.blend",
+      "cells": null
+    },
+    "crate": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "residential.blend",
+      "cells": null
+    },
+    "bottle": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "residential.blend",
+      "cells": null
+    },
+    "washer": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "residential.blend",
+      "cells": null
+    },
+    "table": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "residential.blend",
+      "cells": null
+    },
+    "cabinet": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "residential.blend",
+      "cells": null
+    },
+    "kiosk": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "residential.blend",
+      "cells": null
+    },
+    "building_0": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "residential.blend",
+      "cells": null
+    },
+    "building_1": {
+      "width": 512,
+      "height": 512,
+      "foot": [
+        256,
+        300
+      ],
+      "source": "residential.blend",
+      "cells": null
+    },
+    "humanoid_gray_idle": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_gray_walk": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_gray_attack": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_brown_idle": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_brown_walk": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_brown_attack": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "quadruped_base_idle": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "quadruped.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "quadruped_base_walk": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "quadruped.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "flying_base_idle": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "flying.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "flying_base_walk": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "flying.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "flying_base_fly": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "flying.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    }
+  }
+}

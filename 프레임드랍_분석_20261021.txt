@@ -1,0 +1,97 @@
+프레임 드랍 원인 분석 — 2026-10-21
+
+분석 범위
+기존 JSONL 로그와 현재 소스만 읽었다. 빌드, 게임 실행, 소스 수정은 하지 않았다.
+최신 로그: %LOCALAPPDATA%/Game_SE/Profiles/performance_20261021T073311_612_13488_0.jsonl
+실행: Debug, NVIDIA GTX 1660 Ti, 1280×800, level_one, 비정지 상태, Actor 2177개.
+새 population/respawn 지표가 있어 이번 구역 확장 이후 계측 코드가 포함된 로그다.
+
+결론
+지속적인 저FPS는 CPU의 전체 월드 순회와 화면 명령 생성·OpenGL 제출 비용이 주원인이다.
+최신 정상 구간(sequence 5~29, 297프레임)은 평균 88.20ms/프레임, 약 11.34FPS다.
+GPU 평균 14.04ms, Swap 호출 평균 0.028ms로 GPU나 VSync가 주병목이라는 근거는 없다.
+GPU 시간도 60FPS 예산에 가깝기 때문에 CPU 개선 후에는 다시 측정해야 한다.
+
+정상 구간 비용(누적 시간 / 프레임 수)
+- frame.display_cpu: 70.29ms. 화면 명령 생성, 렌더 제출, 타깃 갱신, Swap 포함.
+- presentation.frame_build_cpu: 35.52ms. Display의 하위 구간.
+- render.total_cpu: 29.22ms. Display의 하위 구간.
+- update.total: 16.49ms. Display와 별도 구간.
+- render.batch_submit_cpu: 17.68ms. 렌더 제출의 하위 구간.
+- collision.snapshot_refresh: 7.27ms/프레임. 여러 호출의 합계이며 Update/UI 등의 하위 비용.
+- update.enemies: 6.56ms. Update의 하위 구간.
+- presentation.ui_build_cpu: 6.47ms. 프레임 명령 생성의 하위 구간.
+포괄 시간끼리 중복 합산하지 않는다. GPU 시간도 CPU 시간에 단순 합산하지 않는다.
+
+1. 화면 밖 Actor도 매 프레임 검사
+CityPresentation.h VisibleActors -> SceneGraph.h RenderOrder가 Hierarchy 전체를 순회한다.
+각 Actor에 SpriteComponent/WorldVisual 조회, 가시성, WorldTransform 조회 등을 수행한다.
+컬링 이후 남은 항목만 정렬하므로 화면 밖 전체 객체를 정렬하는 문제는 아니다.
+최신 전체 요약에서 후보 약 2177개 중 약 1960개가 컬링된다.
+그런데 검사 자체에 호출당 약 11.4ms가 든다. render.queue_build와 visibility_culling은
+동일 호출을 중첩 계측하므로 둘을 합쳐 22.8ms라고 해석하면 안 된다.
+Actor.h GetComponent는 컴포넌트 목록을 dynamic_cast로 찾으며 Coordinate 접근도
+SceneGraph World 조회를 거친다. 전체 요약에서 월드 변환 조회는 프레임당 약 1.6만 회다.
+이는 재계산 1.6만 회라는 뜻이 아니다. 실제 변환 재계산은 프레임당 약 20회로 적다.
+권장: 구역/청크별 렌더 후보를 먼저 좁히고, 프레임 내 변환·타입 조회 결과를 재사용한다.
+
+2. 정적 충돌 정보도 매번 전체 확인
+WorldActors.h CollisionWorld::Refresh는 매번 전체 Hierarchy를 순회하고 모든 Prop의
+월드 사각형을 scratch에 만든 뒤 기존 shapes와 비교한다.
+형상이 같으면 격자 재생성은 생략하지만 이 시점까지의 전체 순회·사각형 생성은 이미 수행했다.
+마지막 요약은 격자 재생성 0회인데 Refresh는 호출당 약 6.15ms였다.
+LevelOne::Update 시작 및 일부 UI/입력 Scope에서 이 작업이 발생한다.
+권장: Prop의 구조·변환·활성 상태 변경을 추적하는 revision/dirty 처리로 검증 자체를 줄인다.
+동적 Prop와 부모 변환 변경까지 반영해야 하므로 단순히 Refresh를 제거해서는 안 된다.
+
+3. OpenGL 배치가 작게 쪼개지고 매 제출마다 상태 저장·조회
+최신 전체 요약에서 약 780 draw/프레임, 약 598 batch/프레임.
+마지막 요약에서도 756 draw, 576 batch/프레임으로 계속 발생한다.
+RenderQueue.h Flush는 매번 glPushAttrib/glPushClientAttrib, glGetIntegerv 두 번,
+프로그램·버퍼·텍스처 설정과 상태 복구를 수행한다.
+배치 제출 시간 합계 약 17.7ms/프레임, 그림자와 지형 제출 비용이 특히 크다.
+권장: 패스가 GL 상태를 소유하도록 정리하고 배치마다 반복하는 상태 저장/조회를 줄인다.
+알파 합성·깊이 순서를 유지하면서 재질/프리미티브 전환에 의한 분절을 줄인다.
+개별 GL 함수의 시간은 현재 계측에 없으므로 특정 함수 하나의 비용으로 확정하지 않는다.
+
+4. 안전구역에서도 적 전체 갱신과 타깃 검색
+LevelOne.h Update는 400마리 전부에 moving/flash/cooldown 및 거리 조회 등을 수행한 뒤
+안전구역/거리 조건으로 넘긴다. 멀리 있는 적도 조회 비용을 치른다.
+TargetId는 Display에서, Target은 HUD에서 매 프레임 각각 전체 적을 검색한다.
+UI 생성 6.47ms에는 이 검색과 UI 명령 작성/조건 질의 등이 포함된다.
+타깃 검색 자체의 개별 시간은 계측되지 않아 UI 비용 전부를 검색 탓으로 확정할 수 없다.
+권장: 플레이어 주변 구역만 AI 활성화, 타깃 결과는 한 번 계산해 공용으로 사용한다.
+원거리 사망 적의 리스폰 타이머는 별도 유지해야 한다.
+
+5. 경로 탐색과 모니터링은 추가 지연 요인
+플레이어 셀 변경 시 전체 200×200 거리장을 BFS로 계산한다.
+이동 중 요약에는 탐색 비용이 약 28~29ms/초씩 기록되며 개별 재계산 약 14ms 수준이다.
+같은 셀에서는 캐시가 사용되어 지속적인 주병목은 아니다.
+WorldMonitor는 1초마다 두 월드를 순회하고 파일을 동기 기록한다.
+최신 snapshot은 호출당 약 8.67ms이며 매 프레임 비용은 아니다.
+권장: 필요 시 활성 지역 경로장과 모니터 증분 스냅샷을 검토한다.
+
+원인에서 구분할 항목
+- 최신 세션의 respawn_candidates/respawns는 모두 0이다. 1초 리스폰은 이 로그의 원인이 아니다.
+- 문자열 캐시 미스는 전체 325프레임 기준 프레임당 약 0.11회로 적다.
+  마지막 요약에서는 래스터화/텍스처 업로드가 0이므로 이름 텍스처를 매 프레임 생성하는 현상은 아니다.
+- 실행은 Debug다. Coordinate/컴포넌트 조회/계측의 잦은 호출 비용이 커질 수 있다.
+  Release 개선율은 실측 전 확정할 수 없으며 구조적 전체 순회 문제는 별개다.
+- 이전 16:13 세션도 Debug에서 평균 62.60ms(약 15.97FPS), Actor 1268개로 이미 느렸다.
+  최신 세션에서 Actor와 CPU 비용이 증가했으나 시드·위치·상황이 달라 엄밀한 전후 벤치마크는 아니다.
+  이번 월드 확대가 기존 병목을 키웠다고 보는 것이 코드와 지표에 부합한다.
+
+3.46초 멈춤은 별도 미확정
+세션 경과 약 37.74초의 frame_budget_exceeded에 3457.76ms가 기록된다.
+직전 프레임 이후 Display 68.65ms, Update 16.29ms, 렌더 제출 27.79ms(하위 구간)로
+수 초 지연을 설명할 측정된 게임 작업은 없다.
+창 이동/포커스·메시지 루프/디버거/OS 대기 또는 미계측 코드 가능성이 있지만 확정할 수 없다.
+이 사건을 리스폰·경로 탐색·GPU 폭주로 단정할 근거는 없다.
+
+개선 우선순위
+1) 활성 구역/청크로 렌더 후보와 AI 순회 범위를 제한한다.
+2) 충돌 dirty/revision으로 변경 없는 전체 Prop 재검사를 생략한다.
+3) 렌더 패스별 상태 관리와 배치 분절을 줄인다.
+4) 타깃 검색을 공유하고 반복 Coordinate/컴포넌트 조회를 줄인다.
+5) 같은 맵·동작에서 Release/Debug와 계측 on/off를 비교해 실제 효과를 확인한다.
+개선 후 새 로그로 검증해야 하며 현재 수치로 최종 FPS나 개선율을 보장하지 않는다.

@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-static\CMakeFiles\5d3b8beb8122070eed31d0440298d13f\GameResources.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\C221-15\Documents\GitHub\Game_SE\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-static\CMakeFiles\GameResources" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{6CB96F75-38A3-3C25-B170-B007D343E259}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,140 @@
+Game_SE 렌더러 분리 구조
+작성일: 2026-09-28
+
+1. 분리 경계
+Game / LevelOne / SceneGraph
+    -> CityPresentation / LevelPresentation
+    -> render::RenderFrame (소유권 있는 값 데이터)
+    -> render::OpenGLRenderer
+    -> RenderQueue / RenderResources / ShaderEffects / ModelCache
+
+게임 규칙, 게임별 표현 결정, 그래픽 API 실행을 분리했다.
+렌더러는 Game, LevelOne, Actor, SceneGraph, 충돌/경로 탐색 시스템을 참조하지 않는다.
+표현 계층에는 OpenGL/FreeGLUT/Windows 헤더, GPU 핸들, 그래픽 API 호출이 없다.
+렌더러 공개 헤더에는 RenderFrame과 표준 라이브러리만 노출한다.
+렌더러 구현은 OpenGLRenderer.cpp의 비공개 Impl로 숨긴다.
+현재 동일 실행 파일 안의 독립 모듈이며 별도 DLL/라이브러리 타깃을 추가한 것은 아니다.
+
+2. 파일과 책임
+TutorialGame.h / LevelOne.h / LevelMap.h / WorldActors.h / SceneGraph.h:
+기존 게임 규칙·소유권·수명·충돌을 유지한다. 렌더러를 포함하지 않는다.
+
+CityPresentation.h (기존 CityView.h):
+SceneGraph에서 가시 객체를 추출하고 카메라 추적·쿼터뷰 투영·Actor 아핀 변환을 계산한다.
+도시 모델·캐릭터·동물·그림자·비·튜토리얼 HUD를 값 명령으로 작성한다.
+Actor 종류, 스토리 상태에 따른 숨김, 플레이어 가림 투명도 등 게임별 표현 정책은 여기에 둔다.
+
+LevelPresentation.h (기존 LevelView.h):
+레벨 1 지형·적·전투 효과·드롭·성장 표시·가방·메뉴 명령을 작성한다.
+아이템 안내의 거리/시야 질의와 HUD 수치·문자열 구성은 표현 계층에서 끝낸다.
+렌더러는 해당 문자열과 도형을 그릴 뿐 아이템 획득 조건이나 전투 규칙을 판단하지 않는다.
+
+RenderFrame.h:
+Quad/Line/Oval/Ring/Text/Effect 명령, 좌표·색·UV·아핀 변환, 패스, 모델 기술 데이터.
+world는 후처리 대상, overlay는 후처리 이후 대상이다.
+게임 포인터·Coordinate 바인딩·SceneGraph 참조·실행 콜백·GLuint를 담지 않는다.
+RenderFrame은 복사할 수 있으며 모델은 shared_ptr<const ModelDefinition>으로 공유한다.
+텍스트와 도형 값은 직접 소유하므로 Game을 수정하거나 파괴해도 복사한 프레임은 유지된다.
+
+OpenGLRenderer.h / OpenGLRenderer.cpp:
+Initialize, Prepare, Resize, PostProcessingEnabled, Draw, Shutdown API.
+GPU 리소스, 모델 파일 캐시 조회/베이크, 정점 제출, 셰이더, 후처리, 폰트 출력, GPU 계측을 담당한다.
+Draw는 RenderFrame만 받는다. 입력 처리·게임 업데이트·게임 객체 생성·창 생성·Swap은 하지 않는다.
+색상·UV·텍스처·변환이 명령으로 제공되므로 동일 형식의 프레임은 다른 게임/표현 계층도 생성할 수 있다.
+기본 논리 화면 크기는 기존 1280x800이며 창 크기에 맞춰 레터박싱한다.
+원래 모델과 셰이더 표현을 유지하는 OpenGL 2.1 호환 백엔드다.
+
+RenderQueue.h / RenderResources.h / ShaderEffects.h / ModelCache.h:
+렌더러 내부 구현이다. 기존 LevelEffects.h는 ShaderEffects.h로 이름을 바꿨다.
+이 그래픽 리소스 계층은 render 네임스페이스를 사용한다.
+프로젝트에 남은 Renderer.h/.cpp는 기존 미사용 코드로 보존하며 현재 화면 경로에서는 사용하지 않는다.
+
+SimpleGame.cpp:
+윈도·OpenGL 컨텍스트 생성, GLEW 초기화, 입력/타이머, 모드 선택, 두 계층 연결, Swap을 담당한다.
+각 프레임에서 목표 Actor 갱신 -> 표현 명령 작성 -> renderer.Draw -> glutSwapBuffers 순서다.
+창 종료 전에 renderer.Shutdown을 호출한다.
+렌더러 소멸자는 컨텍스트가 이미 사라졌을 수 있으므로 GL 삭제를 자동 호출하지 않는다.
+초기화 실패 시에는 부분적으로 생성한 GPU 자원을 정리한다.
+
+3. 데이터 수명과 사용 예시
+const render::RenderFrame& frame = presentation.Build(level, renderer.PostProcessingEnabled());
+renderer.Draw(frame);
+
+Build의 반환 참조는 해당 presentation의 다음 Build/Prepare 전까지만 같은 내용이다.
+재생·지연 소비·비교용 보관이 필요하면 render::RenderFrame snapshot = frame; 으로 복사한다.
+모델 정의는 게시 후 불변이다. 프레임에 들어간 모델 정의를 나중에 수정하지 않는다.
+presentation 내부 명령 벡터 용량은 프레임 간 재사용한다.
+명령 버퍼가 생긴 만큼 CPU 생성 비용과 메모리 사용량이 추가될 수 있으므로 로그로 확인한다.
+현재 단일 스레드 실행이다. 이 분리가 멀티스레드 렌더링을 자동으로 구현한 것은 아니다.
+하나의 OpenGL 컨텍스트/활성 렌더러를 전제로 하며 다중 컨텍스트는 추가 설계가 필요하다.
+
+4. 모델 캐시
+모델의 키, 이미지 크기, 원·사각형·타원 등 생성 명령을 ModelDefinition에 기술한다.
+생성 람다는 표현 계층의 CachedDrawing 안에서 즉시 실행해 명령으로 바꾸고 저장하지 않는다.
+렌더러에 게임 캡처 람다나 표현 계층 this 포인터를 넘기지 않는다.
+기술 명령은 종류별로 실행 중 한 번 만들어 공유한다. GPU 리소스와는 별개다.
+렌더러는 먼저 메모리 텍스처와 기존 Models_v1의 유효한 RGBA 파일을 조회한다.
+파일 적중 시 텍스처를 로드하며 GPU 재베이크는 하지 않는다.
+누락/무효 파일만 기술 명령으로 베이크하고 저장한다. 파일 포맷과 기존 키는 유지한다.
+다음 실행에도 CPU fallback 기술 명령은 한 번 작성하지만 이미지 생성은 파일 캐시 미스 때만 한다.
+향후 이 CPU 기술 작성 자체가 병목이면 자원 준비 단계를 더 나눠 미스 자원만 기술하도록 개선한다.
+모델 생성용 임시 Game 생성은 제거했고, 필요한 시점 좌표 값만 전달한다.
+중첩 모델·런타임 텍스트·효과·피격 상태가 들어 있는 모델 베이크 기술은 거부한다.
+리소스 준비 실패는 초기 준비에서 오류로 알리고, 런타임 실패는 중복 재시도를 억제해 콘솔에 남긴다.
+
+5. 렌더 순서 및 상태
+표현 계층이 정한 명령 순서를 백엔드는 재정렬하지 않는다.
+world -> 후처리 -> overlay 순서와 각 목록의 painter 순서를 유지한다.
+패스 이름은 프로파일링 분류이며 그 이름을 기준으로 명령을 정렬하지 않는다.
+인접하고 상태가 호환되는 도형은 기존 RenderQueue로 합친다.
+각 명령의 아핀 변환은 배치 정점에 적용하며, 즉시 출력이 필요한 명령만 GL 행렬을 설정한다.
+셰이더·폰트·링·렌더 타깃 변경 전에는 이전 배치를 제출한다.
+모델 베이크 때에는 큐를 정지하고 기존 premultiplied RGBA 생성 규칙을 유지한다.
+FBO와 투영·모델뷰·블렌딩 상태를 복구한 뒤 원래 프레임 제출을 계속한다.
+
+6. 프로파일링 경계
+메타데이터의 renderer_architecture는 owned_command_frame, metric_semantics_version은 2다.
+JSON schema_version은 1을 유지한다. 이전 구현과 시간 구간 의미가 달라졌으므로 구분한다.
+
+frame.display_cpu: 목표 갱신 + 명령 작성 + 렌더 실행 + Swap.
+presentation.frame_build_cpu: 게임 상태 추출, 가시성, 도형/문자열/효과 명령 작성.
+presentation.terrain_build_cpu / shadows_build_cpu / objects_build_cpu:
+각 월드 패스의 명령 생성.
+presentation.weather_build_cpu / ui_build_cpu / floating_text_build_cpu:
+비, HUD/메뉴, 월드 글자 명령 생성.
+presentation.model_definition_cpu: 최초 fallback 모델 기술 작성. GPU 베이크와 다르다.
+presentation.commands_recorded: 기록한 명령 수(초기 모델 기술과 준비 중 명령도 포함).
+render.total_cpu: RenderFrame 소비, 자원 해석, GL 제출, 후처리·UI와 GPU 타이머 관리.
+render.*_cpu 패스: 이제 명령 생성이 아닌 백엔드 제출 구간만 측정한다.
+render.weather_cpu는 백엔드에서 objects 패스와 별도로 집계한다.
+패스가 비어 있으면 호출 수 0이며 같은 패스가 명령 목록에 나뉘어 있으면 호출 수가 늘 수 있다.
+render.swap_wait_cpu: 플랫폼 측 Swap 대기. render.total_cpu에 포함되지 않는다.
+gpu_render_ms: 명령 작성 이후, Swap 이전의 GPU 렌더 구간.
+render.queue_build / visibility_culling 및 가시성 카운터는 이름을 유지하되 표현 계층에서 수집한다.
+assets.model_memory_hits는 GPU 리소스 해석 캐시 적중이며 캐릭터 아틀라스 참조도 포함한다.
+
+CPU 부모/자식 구간은 포괄 시간이므로 중첩 시간을 합산하지 않는다.
+이전 render.total_cpu와 직접 비교하려면 새 frame.display_cpu를 우선 확인하고 하위 비용을 나눈다.
+자세한 로그 위치·수집·해석 기준은 성능_프로파일링_지침.txt를 따른다.
+
+7. 앞으로 지킬 규칙
+게임 종류별 분기와 HUD/가림/애니메이션 정책은 Presentation에 추가한다.
+새 그래픽 기능은 필요한 값 기반 명령과 백엔드 처리를 추가한다.
+렌더러에 ActorId를 주고 조회시키거나 GetComponent, 충돌, 경험치 등의 게임 로직을 넣지 않는다.
+Presentation에서 리소스 업로드, gl 호출, 파일 캐시 IO를 직접 실행하지 않는다.
+렌더 명령을 Actor 저장소로 쓰지 않는다. 배치된 객체의 소유권은 계속 SceneGraph에 있다.
+새 생성/제출 경로에 시간과 작업량 계측을 추가하고, 관련 성능 지표의 의미를 기록한다.
+
+8. 확인
+Tests/CheckRenderBoundary.ps1:
+include의 전이 의존성, 표현 계층 GL/Windows 유입, 렌더러 게임 의존성,
+렌더러 공개 API 및 프로젝트 파일 참조를 소스 검사만으로 확인한다.
+Tests/PresentationChecks.cpp:
+GL 컨텍스트 없이 프레임 작성, HUD 값 소유권, 모델 기술 재사용,
+Actor 수 불변, 비 가시성, 두 모드, 게임/표현 객체 삭제 후 스냅샷 수명을 검사하는 소스다.
+별도 C++14 이상 UTF-8 콘솔 대상으로 사용하며 게임의 main과 합치지 않는다.
+
+이번 작업은 빌드·C++ 검사 실행·게임 실행·화면 검증·Git 작업을 하지 않는다.
+사용자는 빌드 후 F1/F2, 캐릭터/그림자/비/텍스처/후처리/한글 HUD,
+피격 발광·공격 궤적·가방·획득 안내·재시작·종료와 모델 파일 재사용을 확인한다.
+화면 동일성과 성능 개선율은 실제 실행 검증 전에는 확정하지 않는다.

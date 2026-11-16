@@ -1,0 +1,18 @@
+Start testing: Nov 04 16:53 대한민국 표준시
+----------------------------------------------------------
+1/1 Testing: portable_korean_font
+1/1 Test: portable_korean_font
+Command: "C:/Users/C221-15/Documents/GitHub/Game_SE/.build-check/glfw-shared/bin/Debug/PortableFontChecks.exe"
+Directory: C:/Users/C221-15/Documents/GitHub/Game_SE
+"portable_korean_font" start time: Nov 04 16:53 대한민국 표준시
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"portable_korean_font" end time: Nov 04 16:53 대한민국 표준시
+"portable_korean_font" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 04 16:53 대한민국 표준시

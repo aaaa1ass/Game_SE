@@ -1,0 +1,151 @@
+{
+  "scope": "resource structures and sampled pose evaluation; no game execution",
+  "files": [
+    {
+      "file": "dwelling_example.glb",
+      "bytes": 79512,
+      "meshes": 43,
+      "skins": 0,
+      "clips": []
+    },
+    {
+      "file": "environment.glb",
+      "bytes": 42216,
+      "meshes": 19,
+      "skins": 0,
+      "clips": []
+    },
+    {
+      "file": "flying.glb",
+      "bytes": 164556,
+      "meshes": 20,
+      "skins": 1,
+      "clips": [
+        "bind_pose",
+        "idle",
+        "walk",
+        "run",
+        "turn_left",
+        "turn_right",
+        "attack",
+        "jump",
+        "fly",
+        "glide",
+        "takeoff",
+        "land"
+      ]
+    },
+    {
+      "file": "humanoid.glb",
+      "bytes": 159324,
+      "meshes": 20,
+      "skins": 1,
+      "clips": [
+        "bind_pose",
+        "idle",
+        "walk",
+        "run",
+        "turn_left",
+        "turn_right",
+        "attack",
+        "jump"
+      ]
+    },
+    {
+      "file": "quadruped.glb",
+      "bytes": 152344,
+      "meshes": 22,
+      "skins": 1,
+      "clips": [
+        "bind_pose",
+        "idle",
+        "walk",
+        "run",
+        "turn_left",
+        "turn_right",
+        "attack",
+        "jump"
+      ]
+    },
+    {
+      "file": "residential.glb",
+      "bytes": 93764,
+      "meshes": 50,
+      "skins": 0,
+      "clips": []
+    },
+    {
+      "file": "variants\\flying__body_variant_gray.glb",
+      "bytes": 11012,
+      "meshes": 1,
+      "skins": 1,
+      "clips": []
+    },
+    {
+      "file": "variants\\humanoid__body_torso_base.glb",
+      "bytes": 6804,
+      "meshes": 1,
+      "skins": 1,
+      "clips": []
+    },
+    {
+      "file": "variants\\humanoid__hair_variant_cropped.glb",
+      "bytes": 11624,
+      "meshes": 1,
+      "skins": 1,
+      "clips": []
+    },
+    {
+      "file": "variants\\humanoid__head_variant_round.glb",
+      "bytes": 11620,
+      "meshes": 1,
+      "skins": 1,
+      "clips": []
+    },
+    {
+      "file": "variants\\humanoid__torso_variant_brown.glb",
+      "bytes": 6796,
+      "meshes": 1,
+      "skins": 1,
+      "clips": []
+    },
+    {
+      "file": "variants\\quadruped__body_variant_dark.glb",
+      "bytes": 11492,
+      "meshes": 1,
+      "skins": 1,
+      "clips": []
+    },
+    {
+      "file": "variants\\quadruped__tail_variant_short.glb",
+      "bytes": 8028,
+      "meshes": 1,
+      "skins": 1,
+      "clips": []
+    }
+  ],
+  "rigs": [
+    {
+      "file": "humanoid.blend",
+      "bones": 17,
+      "weighted_parts": 24,
+      "clips": 8,
+      "sampled_poses": 24
+    },
+    {
+      "file": "quadruped.blend",
+      "bones": 14,
+      "weighted_parts": 24,
+      "clips": 8,
+      "sampled_poses": 24
+    },
+    {
+      "file": "flying.blend",
+      "bones": 12,
+      "weighted_parts": 21,
+      "clips": 12,
+      "sampled_poses": 36
+    }
+  ],
+  "status": "passed"
+}

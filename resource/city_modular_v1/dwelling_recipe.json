@@ -1,0 +1,213 @@
+{
+  "units": "meters",
+  "roof": "omitted for cutaway visibility",
+  "modules": [
+    {
+      "part": "floor_2m",
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "floor_2m",
+      "position_m": [
+        0,
+        2,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "floor_2m",
+      "position_m": [
+        2,
+        0,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "floor_2m",
+      "position_m": [
+        2,
+        2,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "wall_window_2m",
+      "position_m": [
+        0,
+        4,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "wall_window_2m",
+      "position_m": [
+        2,
+        4,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "wall_solid_2m",
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "yaw_degrees": 90
+    },
+    {
+      "part": "wall_solid_2m",
+      "position_m": [
+        0,
+        2,
+        0
+      ],
+      "yaw_degrees": 90
+    },
+    {
+      "part": "wall_solid_2m",
+      "position_m": [
+        4,
+        2,
+        0
+      ],
+      "yaw_degrees": 90
+    },
+    {
+      "part": "wall_doorway_2m",
+      "position_m": [
+        4,
+        0,
+        0
+      ],
+      "yaw_degrees": 90
+    },
+    {
+      "part": "door_leaf",
+      "position_m": [
+        4.1,
+        0.43,
+        0
+      ],
+      "yaw_degrees": 90
+    },
+    {
+      "part": "table",
+      "position_m": [
+        1.15,
+        1.4,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "chair",
+      "position_m": [
+        1.15,
+        0.8,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "chair",
+      "position_m": [
+        1.15,
+        2,
+        0
+      ],
+      "yaw_degrees": 180
+    },
+    {
+      "part": "bed_frame",
+      "position_m": [
+        3.25,
+        2.75,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "mattress",
+      "position_m": [
+        3.25,
+        2.75,
+        0.36
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "pillow",
+      "position_m": [
+        3.25,
+        3.45,
+        0.6
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "refrigerator",
+      "position_m": [
+        0.5,
+        3.5,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "stove",
+      "position_m": [
+        1.2,
+        3.5,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "cabinet_base",
+      "position_m": [
+        1.9,
+        3.5,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "cabinet_door",
+      "position_m": [
+        1.61,
+        3.205,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "mug",
+      "position_m": [
+        1.0,
+        1.4,
+        0.77
+      ],
+      "yaw_degrees": 0
+    },
+    {
+      "part": "bottle",
+      "position_m": [
+        1.4,
+        1.4,
+        0.77
+      ],
+      "yaw_degrees": 0
+    }
+  ]
+}

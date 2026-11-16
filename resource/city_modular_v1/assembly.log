@@ -1,0 +1,98 @@
+00:02.047  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\residential.blend"
+00:02.078  image.write      | ERROR OpenImageIO write failed: Could not open file "\.thumbnails\large\blender_31240_f297d1e9374695e135b379ba084248ac.png.png"
+Info: Saved as "dwelling_example.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+16:29:33 | INFO: Starting glTF 2.0 export
+16:29:33 | INFO: Extracting primitive: Cube.036
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cone.005
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cone.006
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.026
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.027
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.021
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.022
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.023
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.024
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.025
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.020
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.012
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.013
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.037
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cone.004
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Sphere.001
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.028
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.030
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.029
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.031
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cone
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cone.001
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cone.002
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cone.003
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.034
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.035
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.016
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.017
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.018
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.019
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.015
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.009
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.010
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.011
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.006
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.007
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.008
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.002
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.003
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.004
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.001
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Extracting primitive: Cube.005
+16:29:33 | INFO: Primitives created: 1
+16:29:33 | INFO: Finished glTF 2.0 export in 0.140380859375 s
+
+DWELLING_ASSEMBLED
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

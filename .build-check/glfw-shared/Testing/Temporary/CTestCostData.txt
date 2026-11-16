@@ -1,0 +1,2 @@
+portable_korean_font 1 0.135846
+---

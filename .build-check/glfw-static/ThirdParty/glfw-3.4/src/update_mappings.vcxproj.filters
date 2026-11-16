@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-static\CMakeFiles\fb5d4220c189d92e743b5d669f059c8b\update_mappings.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\C221-15\Documents\GitHub\Game_SE\ThirdParty\glfw-3.4\src\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\C221-15\Documents\GitHub\Game_SE\ThirdParty\glfw-3.4\src\mappings.h.in">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="C:\Users\C221-15\Documents\GitHub\Game_SE\ThirdParty\glfw-3.4\CMake\GenerateMappings.cmake" />
+    <None Include="C:\Users\C221-15\Documents\GitHub\Game_SE\.build-check\glfw-static\ThirdParty\glfw-3.4\src\CMakeFiles\update_mappings" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{6CB96F75-38A3-3C25-B170-B007D343E259}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{8C64214F-36F0-3788-B3C8-3FD32B7557EA}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

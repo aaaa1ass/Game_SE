@@ -1,0 +1,69 @@
+리소스 기반 2.5D 모델 연결
+작성일: 2026-10-21
+
+1. 방식
+resource/city_modular_v1의 Blender 메시·본 애니메이션·재질을 원본으로 사용한다.
+기존 OpenGL 2.1 / 2.5D 스프라이트 렌더러에 맞춰 메시를 등각 투영한
+RGBA8 아틀라스를 오프라인 생성한다. 게임이 GLB를 실시간 스키닝하는 방식은 아니다.
+원본 .blend/.glb 파일은 수정하지 않는다. 런타임에 Blender가 필요하지 않다.
+
+2. 변환
+resource/city_modular_v1/export_runtime.py를 Blender의 background 모드로 실행한다.
+Blender 평가 메시에서 스키닝 결과를 추출하고 NumPy 깊이 버퍼로 래스터화한다.
+투영: screen x=(x-y)*32, screen y=(x+y)*16-z*39.191836.
+2배 슈퍼샘플링, flat lighting, sRGB 변환, coverage 기반 premultiplied alpha를 쓴다.
+방향은 화면 기준 아래/왼쪽/오른쪽/위의 네 방향이며 클립당 8프레임이다.
+인간: 회색/갈색 의복의 idle/walk/attack. 동물: idle/walk, 새는 fly 추가.
+현재 사용하지 않는 run/jump/turn 등의 원본 클립은 원본에 보존한다.
+완전한 3D 애니메이션 블렌더나 GLB 로더를 새로 추가한 것은 아니다.
+
+3. 매핑 및 배치
+플레이어·시민·적: humanoid의 머리·몸통·의복·팔·다리 메시 및 본 애니메이션.
+시민 일부는 torso_variant_brown과 같은 갈색 소매 재질을 쓴다.
+인간과 적의 외형을 악역 전용 표식으로 나누지 않는다.
+기존 새/사족 동물 표현: flying/quadruped. 사족 동물은 리소스의 개 형태다.
+각 안전구역의 보행 공간에 새 2마리와 개 1마리를 시민과 간격을 두고 배치한다.
+건물: residential의 2m 벽·창·출입구·문·바닥·지붕을 3×3m 주거 동으로 조립한다.
+회색/벽돌 외장, 실외기와 세탁기를 조합한다. 기존 3×3 충돌 배치와 가림 효과를 유지한다.
+나무: tree_trunk+tree_crown+tree_guard. 가로등: street_lamp.
+안전구역의 빈 부지: 테이블, 안내/설비함, 볼라드.
+사냥구역의 빈 부지: 운반 상자, 방치된 세탁기, 볼라드.
+기존 공중전화 상호작용 위치는 cabinet 모듈 기반 설비함과 표식으로 표현한다.
+리소스에 자동차 메시가 없어 기존 차량 자리는 같은 영역의 상자 적재대로 대체한다.
+드롭 부품: cardboard_box, 응급약: bottle. 기존 습득 규칙은 유지한다.
+바닥: road_2m/sidewalk_2m의 상면을 사용한다.
+동적 비·물결·빛·공격 효과, 그림자, UI와 텍스트는 기존 그래픽 표현을 유지한다.
+
+4. 런타임 파일 및 로딩
+resource/city_modular_v1/runtime/*.rgba 및 manifest.json.
+헤더: GSESPR01(8byte), width/height/payload_size/FNV1a32(각 uint32 little endian),
+이후 bottom-up premultiplied RGBA8. 길이·크기·체크섬을 검증한다.
+원본 해시는 runtime/manifest.json에 기록한다.
+RenderFrame의 ModelDefinition.imagePath로 경로만 전달하고 GPU IO는 SpriteAssets.h에서 수행한다.
+현재 작업 폴더와 실행 파일 위치의 상위 폴더에서 resource를 찾는다.
+별도 배포 시 실행 파일 옆에 resource 폴더를 복사한다.
+GAME_SE_RESOURCE_ROOT로 resource 폴더의 절대 경로를 지정할 수도 있다.
+누락/손상은 콘솔에 경로와 오류를 출력하며 모델 준비를 실패 처리한다.
+예전 절차적 모델 캐시는 새 리소스 키와 분리되며 대체 이미지로 사용하지 않는다.
+
+5. 검증
+게임 빌드·실행·실제 화면 및 프레임 측정은 하지 않았다.
+생성 아틀라스의 파일 헤더·크기·체크섬·알파·애니메이션 프레임을 정적으로 확인한다.
+실제 게임에서는 캐릭터 방향·공격·건물 가림·구역 경계·아이템 습득을 사용자가 확인한다.
+assets.authored_sprite_load_cpu, assets.authored_sprite_loads/failures와 기존 제출 지표로
+로딩 실패와 렌더 비용을 분석한다. 개선율은 실행 로그 없이 확정하지 않는다.
+
+2026-10-21 건물 비율 수정
+기존 가로 부지 배율과 세로 랜덤 높이 배율의 독립 적용을 제거했다.
+3×3m 원본 건물은 min(부지 폭, 부지 깊이)/3의 동일 배율로만 확대/축소한다.
+직사각형 부지의 남는 영역은 양쪽에 균등하게 두어 건물을 가운데 배치한다.
+레벨 1의 3×3 건물은 원본 높이 110픽셀을 사용하며 외장 변형은 좌표로 선택한다.
+튜토리얼 건물의 높이 메타데이터도 동일 배율에 맞춰 그림자·가림 범위를 정리했다.
+
+2026-10-21 인간형 팔 자세 수정
+원본 A-pose에서 상완을 좌우 대칭으로 월드 Y축 기준 35도 내려 기본 어깨 벌림을 줄였다.
+본의 rest 좌표계로 변환한 보정 quaternion을 샘플 애니메이션 회전에 합성한다.
+대기·걷기·공격과 회색·갈색 의복, 네 방향 모두 같은 보정을 적용한다.
+원본 .blend/.glb는 보존하며 런타임 아틀라스 6개만 다시 생성했다.
+인간형만 재생성하려면 export_runtime.py 실행 인자 뒤에 -- --humanoid-only를 붙인다.
+게임은 이미지를 GPU에 한 번 올리므로 변경 확인 시 게임을 종료하고 재실행한다.

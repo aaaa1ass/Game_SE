@@ -1,0 +1,11 @@
+00:02.390  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\humanoid.blend"
+ASSET humanoid_gray_idle 768 512
+ASSET humanoid_gray_walk 768 512
+ASSET humanoid_gray_attack 768 512
+ASSET humanoid_brown_idle 768 512
+ASSET humanoid_brown_walk 768 512
+ASSET humanoid_brown_attack 768 512
+RUNTIME_EXPORT_COMPLETE
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

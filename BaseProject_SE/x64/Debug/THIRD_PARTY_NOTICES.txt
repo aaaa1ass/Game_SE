@@ -1,0 +1,21 @@
+Game_SE bundled dependencies
+
+GLFW 3.4 (zlib/libpng license)
+Source: https://codeload.github.com/glfw/glfw/tar.gz/refs/tags/3.4
+Archive SHA256: c038d34200234d071fae9345bc455e4a8f2f544ab60150765d7704e08f3dac01
+License: glfw-3.4/LICENSE.md (distributed as licenses/GLFW-LICENSE.md)
+
+GLEW 2.2.0 (see bundled BSD/Mesa/Khronos notices)
+Source: https://github.com/nigels-com/glew/releases/download/glew-2.2.0/glew-2.2.0.tgz
+Archive SHA256: d4fc82893cfb00109578d0a1a2337fb8ca335b3ceccf97b97e5cc7f08e4353e1
+License: glew-2.2.0/LICENSE.txt (distributed as licenses/GLEW-LICENSE.txt)
+
+stb_truetype (MIT / public domain dual license)
+Source: https://github.com/nothings/stb/tree/f0569113c93ad095470c54bf34a17b36646bbbb5
+Header SHA256: ecd30b05e0dd4fea3a13c26810dd9e1992dc379049482c393d5a19e6b5090aab
+License: stb/LICENSE (distributed as licenses/stb-LICENSE.txt)
+
+Noto Sans KR (SIL Open Font License 1.1)
+Source: https://github.com/google/fonts/tree/4efc2774c63917927efe769ca845def6bd6debae/ofl/notosanskr
+Font SHA256: 194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252
+Files and license: resource/fonts/NotoSansKR.ttf and OFL.txt

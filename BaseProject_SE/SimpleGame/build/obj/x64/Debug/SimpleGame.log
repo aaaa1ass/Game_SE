@@ -1,0 +1,30 @@
+﻿  OpenGLRenderer.cpp
+  SimpleGame.cpp
+  코드를 생성하고 있습니다...
+  context.c
+  egl_context.c
+  init.c
+  input.c
+  monitor.c
+  null_init.c
+  null_joystick.c
+  null_monitor.c
+  null_window.c
+  osmesa_context.c
+  platform.c
+  vulkan.c
+  wgl_context.c
+  win32_init.c
+  win32_joystick.c
+  win32_module.c
+  win32_monitor.c
+  win32_thread.c
+  win32_time.c
+  win32_window.c
+  코드를 생성하고 있습니다...
+  컴파일하고 있습니다...
+  window.c
+  코드를 생성하고 있습니다...
+  glew.c
+  LINK : C:\Users\C221-15\Documents\GitHub\Game_SE\BaseProject_SE\x64\Debug\SimpleGame.exe을(를) 찾을 수 없거나 마지막 증분 링크에 의해 빌드되지 않았습니다. 전체 링크를 수행하고 있습니다.
+  SimpleGame.vcxproj -> C:\Users\C221-15\Documents\GitHub\Game_SE\BaseProject_SE\x64\Debug\SimpleGame.exe

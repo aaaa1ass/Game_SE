@@ -1,0 +1,18 @@
+00:02.125  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\humanoid.blend"
+C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\preview_blender.py:18: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+00:06.125  render           | Saved: 'C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\previews\humanoid.png'
+00:06.125  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\quadruped.blend"
+00:10.078  render           | Saved: 'C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\previews\quadruped.png'
+00:10.078  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\flying.blend"
+00:13.985  render           | Saved: 'C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\previews\flying.png'
+00:13.985  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\residential.blend"
+00:17.985  render           | Saved: 'C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\previews\residential.png'
+00:17.985  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\environment.blend"
+00:22.203  render           | Saved: 'C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\previews\environment.png'
+00:22.203  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\dwelling_example.blend"
+00:29.672  render           | Saved: 'C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\previews\dwelling_example.png'
+PREVIEWS_COMPLETE
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

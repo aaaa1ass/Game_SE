@@ -1,0 +1,23 @@
+﻿Session: performance_20261014T072529_917_25944
+Build: debug
+Renderer: NVIDIA GeForce GTX 1660 Ti/PCIe/SSE2
+GL: 4.6.0 NVIDIA 560.94
+Files: 1; invalid/partial JSON rows skipped: 0
+Unpaused performance windows: 86
+Window p95 values below are per-window statistics, not a pooled session p95.
+CPU timers are inclusive; overlapping timers must not be added together.
+
+Scene: level_one; frames: 1496; mean interval: 59.966 ms; observed FPS: 16.68
+GPU mean: 4.235 ms; delayed samples: 1495
+Top inclusive CPU timers (total across selected windows, ms):
+  frame.display_cpu: 70291.131
+  presentation.frame_build_cpu: 41677.426
+  render.total_cpu: 24243.869
+  update.total: 17769.625
+  render.batch_submit_cpu: 13972.266
+  collision.snapshot_refresh: 11050.578
+  update.enemies: 9996.261
+  presentation.ui_build_cpu: 9973.060
+
+Shader diagnostic records: 0
+This session has no persistent shader diagnostics. Rebuild with the updated logger and reproduce.

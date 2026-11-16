@@ -1,0 +1,296 @@
+Game_SE 성능 최적화 및 지속 프로파일링 지침
+작성일: 2026-09-23
+갱신일: 2026-09-28 (값 기반 RenderFrame / OpenGLRenderer 분리)
+
+1. 목적과 적용 원칙
+실행 중 성능을 계속 계측하여 AI가 수치와 코드 구간을 연결해 분석할 수 있게 한다.
+현 단계의 주요 CPU 경로, 렌더링 제출, 전체 GPU 구간, 캐시, 충돌, 경로 탐색,
+프로세스 메모리를 대상으로 한다. 모든 함수·GPU 명령을 자동 추적하는 도구는 아니다.
+앞으로 시스템을 추가하면 이 지침에 따라 계측도 함께 추가한다.
+빌드·게임 실행·실측 결과 확인은 사용자가 수행한다. Git 작업은 별도 요청 시에만 한다.
+
+2. 이번 적용 내용
+- RenderQueue: 연속하는 호환 도형을 CPU 정점 배열에 모아 glDrawArrays로 제출한다.
+  텍스처·블렌딩·도형 종류·선 두께가 같을 때만 합친다. 정점은 Actor 아핀 변환을 반영한다.
+  깊이 정렬과 반투명 합성 순서를 유지하며, 텍스처 기준으로 순서를 재배치하지 않는다.
+  바닥, 그림자, 빗줄기, 기본 도형, 캐릭터 아틀라스, 모델 스프라이트에 적용한다.
+  별도 셰이더·문자·FBO 전환 전에는 큐를 제출한다. 모든 Actor가 한 draw로 합쳐지지는 않는다.
+  빗줄기 220개는 동일 상태라면 하나의 배치 제출로 모인다. 실제 수치는 로그로 확인한다.
+- 화면 밖 Actor는 캐시 이미지·변환·높이·그림자를 고려한 넉넉한 경계로 렌더링에서 제외한다.
+  Terrain/Rain/Marker는 별도 처리한다. 타일은 기존 화면 범위 검사를 유지한다.
+  이는 청크 스트리밍이 아니며, 전체 Actor 깊이 정렬과 갱신은 여전히 존재한다.
+- SceneGraph 월드 변환은 로컬 값·부모 ID·부모 변환 revision으로 캐싱한다.
+  localTransform 직접 변경도 다음 World 조회에서 감지한다. 조상 확인 자체는 남는다.
+  계층 순회 목록은 구조 변경 시 갱신하고, 삭제 예약이 없으면 삭제 정리를 생략한다.
+  순수 Sprite/ActorData 컴포넌트는 빈 Update 콜백을 생략한다.
+- 충돌은 변환된 Prop 사각형을 4x4 월드 단위 공간 격자에 넣고 근접 후보만 정밀 검사한다.
+  게임 갱신·입력·UI 조회에서 스냅샷을 재사용하며 위치·회전·크기·활성·삭제를 반영한다.
+  매우 큰 장애물은 과도한 격자 확장을 피하는 별도 후보 목록으로 검사한다.
+- 경로 탐색은 충돌 revision과 플레이어 셀을 기준으로 거리장을 재사용한다.
+  플레이어 셀만 바뀌면 보행 가능 셀 배열을 재사용하고 BFS만 다시 수행한다.
+- 타깃과 아이템 검색은 ActorList 순번 반복 대신 iterator/ActorId를 사용한다.
+- 한글 텍스트 캐시가 192개에 도달하면 전체 삭제 대신 가장 오래 안 쓴 한 항목만 교체한다.
+- 타이머는 갱신 작업 시간을 고려하여 다음 호출을 예약한다. 고정 16ms를 작업 뒤에 더하지 않는다.
+  여전히 GLUT/OS 타이머와 VSync의 영향을 받으며 60FPS를 보장하는 구조는 아니다.
+- 기존 모델 캐시 포맷, 화질, 후처리 해상도, 게임 규칙과 Actor 소유권은 유지한다.
+
+3. 실행과 로그 위치
+게임을 실행하면 기본적으로 계측이 활성화된다.
+%LOCALAPPDATA%\Game_SE\Profiles\performance_<UTC시각_프로세스ID>_<0~3>.jsonl
+각 행은 독립적인 JSON 객체이며 schema_version은 1이다. 수치 단위는 ms 또는 bytes다.
+일반 문자열 지표 이름은 영어 domain.operation 형태로 고정하여 AI 분석에 사용한다.
+로그는 로컬에만 기록하며 외부로 전송하지 않는다.
+
+환경 변수 GAME_SE_PROFILE=0으로 계측과 GPU 타이머를 비활성화할 수 있다.
+Visual Studio 디버깅 환경 설정 또는 실행할 셸에서 설정한다. 실행 중 토글은 지원하지 않는다.
+로그 폴더 생성이나 파일 쓰기 실패는 게임을 종료시키지 않으며 계측을 비활성화한다.
+로그가 없으면 환경 변수, LOCALAPPDATA, 폴더 쓰기 권한과 콘솔 메시지를 확인한다.
+
+한 실행 세션은 16MiB 파일 최대 4개를 순환 사용한다(약 64MiB).
+같은 실행에서 4개를 넘으면 가장 오래된 파일부터 덮어쓴다. 최신 4개를 함께 전달한다.
+다른 실행의 파일은 자동 삭제하지 않으므로 오래된 세션은 사용자가 정리한다.
+각 파일 첫 줄은 같은 session_metadata다. 파일 번호는 시간 순서가 아니다.
+세션 ID로 묶고 summary의 sequence 또는 session_elapsed_ms로 정렬한다.
+
+4. 이벤트
+session_metadata: 세션 ID, Debug/Release, GL renderer/version, 지표 해석 정보.
+현재 renderer_architecture=owned_command_frame, metric_semantics_version=2다.
+이전 로그와 render.total_cpu 구간 의미가 다르므로 메타데이터를 구분한다.
+performance_summary: 디스플레이 완료 시점에서 약 1초마다 누적 집계.
+scene_boundary: 모드 또는 정지 상태 전환 직전 집계.
+map_boundary / viewport_boundary: 맵 시드 또는 화면 크기 변경 직전 집계.
+session_end: 정상 종료 시 남은 집계. 강제 종료하면 없을 수 있다.
+frame_budget_exceeded: 표시 완료 간격이 50ms를 초과한 프레임.
+  폭주 방지를 위해 최대 0.5초에 한 번만 기록한다. 50ms는 심한 지연 경보 기준이다.
+  모든 느린 프레임의 개수가 아니며 60FPS 목표 예산 16.67ms와는 다르다.
+  cpu_since_previous_frame_ms / counters_since_previous_frame에 직전 프레임 이후 작업을 담는다.
+  해당 CPU 시간도 하위 구간을 포함하며, 경계 집계가 중간에 있으면 이후 부분만 남는다.
+  이 이벤트의 GPU 시간으로 인과를 단정하지 않는다. GPU 결과는 늦게 수집된다.
+
+5. 요약 필드 해석
+scene: startup / tutorial / level_one.
+paused: 메뉴·수첩·결과 화면을 포함한 게임 조작 정지 상태. 모든 시스템 정지를 뜻하지 않는다.
+map_seed: 레벨 1 생성 시드, 튜토리얼은 0. actor_count는 살아 있는 계층 Actor 수다.
+viewport_width/height: 창 크기. 실제 후처리 FBO는 기존 고정 1600x1000을 유지한다.
+session_elapsed_ms: 계측 시작 이후 경과 시간. last_frame_id는 디스플레이 완료 순번이다.
+window_ms: 이 집계 창의 경과 시간. 로그 기록 시간과 프레임 구간 경계는 완전히 같지 않다.
+frame_samples: 완료 간격 표본 수. 첫 프레임·모드 전환 직후에는 간격 표본이 없다.
+fps_observed: 1000 / 평균 표시 완료 간격. CPU 함수 실행 속도나 GPU 처리량과 다르다.
+frame_interval_ms: 평균·p50·p95·최댓값. 타이머, VSync, OS 대기와 계측 비용도 포함한다.
+  창 최소화, 창 이동, 디버거 중단도 긴 간격을 만들 수 있으므로 실플레이와 구분한다.
+  각 집계 창의 p95를 평균하여 전체 p95라고 부르지 않는다.
+
+gpu_render_ms: OpenGL timer query로 잰 전체 렌더 구간(후처리·UI 포함, Swap 이전).
+  지원 시 비동기 조회하며 결과 준비 전 기다리지 않는다. glFinish를 넣지 않는다.
+  supported=false 또는 samples=0이면 mean/max는 null이다. 미측정을 0ms로 해석하지 않는다.
+  최대 8개 쿼리를 순환하며 밀리면 해당 계측을 건너뛴다.
+  결과는 후속 프레임에서 수집되므로 CPU와 정확한 프레임 단위 대응이 아니며,
+  전환 직후 이전 장면의 GPU 표본이 섞일 수 있다. 초기 몇 창을 제외하여 비교한다.
+  전체 명령 구간의 GPU 경과 시간이며 개별 셰이더 실행 시간이나 GPU 사용률은 아니다.
+
+cpu_inclusive_ms: 각 구간의 total, max, calls, draw_submissions, logical_primitives.
+  total/calls는 구간 호출당 평균 시간이고 max는 단일 호출 최댓값이다.
+  부모 시간에는 자식 시간이 포함된다. render.total_cpu + render.terrain_cpu를 합산하지 않는다.
+  CPU 시간에는 드라이버 호출 대기도 포함되며 GPU 셰이더 시간과 같지 않다.
+  구간별 draw/primitives도 포괄 집계다. 중첩 구간끼리 합산하면 중복된다.
+  배치 draw는 큐가 실제 제출된 구간에 귀속된다. 주요 패스 끝에서 큐를 제출한다.
+  프레임당 제출 수는 정상 플레이 창의 render.total_cpu.draw_submissions / calls로 비교한다.
+  startup·경계 집계처럼 프레임이 없거나 부분적인 집계는 별도로 취급한다.
+
+process_memory_bytes: working_set(현재 상주 메모리), peak_working_set(프로세스 최고치),
+  private_commit(프로세스 전용 커밋). 로그 기록 시 샘플링하며 조회 실패 시 필드가 없다.
+  GPU VRAM이나 객체별 할당량이 아니다. 정상 캐시 증가만으로 메모리 누수를 단정하지 않는다.
+profiler_previous_write_ms: 이전 로그 sink 호출 시간(메모리 조회·파일 기록 포함).
+  JSON 생성과 모든 계측 오버헤드를 합한 값은 아니다. 계측 on/off 비교도 필요하다.
+
+6. CPU 구간 목록
+startup.total: 월드 생성, 렌더러 초기화, 모델 준비.
+world.map_generation: 랜덤 맵 생성과 생성 단계 연결성 검사.
+update.total: 게임 업데이트, 컴포넌트 업데이트, 삭제 정리.
+update.player / update.enemies / update.animals: 이동과 AI.
+gameplay.attack / gameplay.item_pickup / input.dispatch: 전투·획득·키 입력 처리.
+collision.snapshot_refresh: Prop 목록과 변환 수집·공간 격자 갱신.
+navigation.distance_field: 거리장 캐시 조회 또는 재계산.
+scene.component_update / scene.destroy_cleanup: 컴포넌트 순회와 삭제.
+frame.display_cpu: 목표 갱신, 프레임 명령 작성, 렌더러 실행, Swap을 포함한 디스플레이 구간.
+presentation.frame_build_cpu: 게임/SceneGraph를 읽어 값 기반 명령을 작성하는 CPU 구간.
+presentation.terrain_build_cpu / shadows_build_cpu / objects_build_cpu:
+지형·그림자·월드 객체 명령 생성.
+presentation.terrain_chunk_build_cpu는 레벨 1 바닥 청크의 최초 메시 생성 시간이다.
+presentation.terrain_effects_build_cpu는 화면에 걸친 물결의 프레임 명령 생성 시간이다.
+presentation.weather_build_cpu / ui_build_cpu / floating_text_build_cpu:
+비·HUD·떠오르는 글자 명령 생성. UI 조건 질의도 이 구간에 속한다.
+presentation.model_definition_cpu: 최초 모델 fallback 기술 작성. GPU 베이크와 다르다.
+render.total_cpu: OpenGLRenderer의 프레임 명령 소비·자원 해석·GPU 제출. 생성과 Swap은 제외한다.
+render.queue_build: Actor 렌더 목록 생성 및 깊이 정렬.
+render.visibility_culling: 화면 밖 Actor 제거.
+render.batch_submit_cpu: 정점 배열의 GL 제출과 상태 보존/복구.
+render.mesh_upload_cpu는 정적 메시를 OpenGL 버퍼로 처음 올리는 CPU 구간이다.
+render.terrain_cpu / render.shadows_cpu / render.actors_cpu: 지형·그림자·객체 패스.
+render.weather_cpu: 비 명령의 GPU 제출(현재 actors_cpu와 별도 패스).
+render.postprocess_cpu: 후처리 명령 제출.
+render.ui_cpu / render.floating_text_cpu: HUD·메뉴와 월드 글자.
+render.swap_wait_cpu: 플랫폼 측 glutSwapBuffers 호출. VSync 및 드라이버 대기가 포함될 수 있다.
+현재 render.*_cpu 패스 시간은 백엔드 제출 구간이며 presentation.* 시간과 구분한다.
+패스 calls는 비어 있지 않은 연속 명령 구간의 개수다. 프레임마다 항상 1인 것은 아니다.
+render.queue_build/visibility_culling은 기존 이름을 유지하며 표현 계층에서 계측한다.
+assets.model_disk_read: 모델 캐시 읽기와 텍스처 업로드.
+assets.model_bake / assets.model_disk_write: 모델 생성, GPU 읽어오기와 디스크 저장.
+ui.text_rasterize_upload: 새 한글 문자열 GDI 래스터화, 텍스처 생성, LRU 교체.
+
+7. 작업량 카운터 목록
+presentation.commands_recorded: 작성한 값 명령 수. 초기 모델 기술과 사전 준비 명령도 포함한다.
+render.draw_submissions: 실제 호출한 glDrawArrays 및 glBegin/glEnd 묶음 수.
+  애플리케이션 제출 수이며 드라이버 내부 GPU draw call 수와 동일하다고 보장하지 않는다.
+render.logical_primitives: 배치 전 논리 도형 수. 타원 하나는 여러 삼각형이어도 한 도형이다.
+render.batch_submissions: RenderQueue가 제출한 draw 수.
+render.batched_vertices: 배치 제출 정점 수. 즉시 모드 정점은 포함하지 않는다.
+render.texture_bind_calls / render.shader_bind_calls: 명시적 바인딩 호출 수.
+  실제 상태 변경 수가 아니며 glPopAttrib에 의한 암묵적 복구는 제외한다.
+render.actors_considered / render.actors_culled: 가시성 후보와 화면 밖 제거 수.
+render.tiles_considered / render.tiles_drawn: 기본 바닥 타일 검사와 제출 대상 수(장식 제외).
+레벨 1에서는 청크 메시를 생성할 때만 tiles_considered를 올린다.
+tiles_drawn은 제출한 청크 내 타일 수이며 화면 경계에서 잘리는 타일도 포함한다.
+presentation.terrain_chunks_built는 새로 만든 청크 수, presentation.terrain_effects_recorded는
+화면에 제출할 물결 명령 수다.
+render.mesh_draw_submissions는 정적 메시 제출 횟수, render.mesh_upload_bytes는
+OpenGL 버퍼에 새로 올린 정점 데이터 크기다.
+collision.queries / collision.broadphase_candidates / collision.narrowphase_tests:
+  충돌 질의, 격자 후보, AABB 통과 후 정확한 사각형 검사 수.
+collision.spatial_grid_rebuilds / collision.line_samples: 공간 격자 재작성과 선분 샘플 수.
+navigation.cells_checked / navigation.distance_cache_hits / navigation.distance_rebuilds:
+  보행 셀 검사, 동일 거리장 재사용, 거리장 계산 시도 수.
+scene.world_transform_reads / scene.world_transform_cache_hits / scene.world_transform_rebuilds:
+  조상 조회를 포함한 월드 좌표 조회·캐시 적중·합성 수.
+scene.hierarchy_cache_rebuilds / scene.component_lookups / scene.component_ticks:
+  계층 재작성·GetComponent 호출·실제 Update 호출 수.
+scene.actor_list_scan_steps: ActorList의 살아 있는 항목 판정 횟수.
+assets.model_memory_hits / assets.model_disk_hits / assets.model_disk_misses / assets.model_bakes:
+  모델 메모리·파일 캐시 적중, 파일 캐시 미스, 생성 시도 수.
+  model_memory_hits는 현재 GPU 자원 해석 적중이며 캐릭터 아틀라스 조회도 포함한다.
+assets.cache_write_failures / assets.texture_upload_bytes:
+  모델 저장 실패 수와 UploadTexture를 통한 RGBA 업로드/할당 바이트(상주량 아님).
+ui.text_cache_hits / ui.text_cache_misses / ui.text_cache_evictions: 문자열 캐시 상태.
+gpu.timer_samples_skipped: 쿼리 슬롯 부족으로 건너뛴 계측 수.
+loop.delta_time_clamps: 업데이트 간격이 50ms를 넘어 게임 dt가 제한된 횟수.
+
+8. AI 분석 순서
+1) 같은 세션의 파일을 모으고 metadata/build/scene/paused/seed/창 크기를 먼저 확인한다.
+2) startup, 전환, 정지, 정상 플레이를 분리한다. Debug와 Release는 따로 비교한다.
+3) frame_interval_ms.p95/max, fps_observed, 지연 이벤트부터 확인한다.
+4) update.total, presentation.frame_build_cpu, render.total_cpu, swap_wait_cpu,
+   gpu_render_ms를 나누어 본다. 이전 전체 표시 비용은 새 frame.display_cpu와 비교한다.
+5) terrain/shadows/actors의 시간과 제출 수가 크면 배치·아틀라스·컬링을 검토한다.
+6) enemies/충돌 비용이 크면 line_samples, 후보 수, snapshot_refresh를 확인한다.
+   UI 조건 질의는 presentation.ui_build_cpu에서 보며 GPU 제출 비용과 혼동하지 않는다.
+7) navigation 재계산이 잦으면 플레이어 셀 이동과 공간 격자 변경 횟수를 함께 본다.
+8) world 좌표 재계산·ActorList scan이 크면 변환 변경 빈도와 중복 조회를 확인한다.
+9) 프레임 지연 때 model_bake/text_rasterize/texture_upload 증가가 있는지 확인한다.
+10) 메모리와 로그 기록 비용 추이를 확인하고, 증거가 부족하면 계측을 추가한다.
+    총 CPU 시간보다 큰 프레임 간격은 타이머·VSync·OS·미계측 구간도 원인일 수 있다.
+
+사용자에게 요청할 재현 자료:
+동일 세션 JSONL 파일, Debug/Release, 창 크기, 문제가 난 행동과 대략적인 시점.
+첫 캐시 생성 실행과 다음 캐시 재사용 실행을 분리해서 본다.
+같은 구역에서 정지 → 이동 → 다수 적 전투 → 아이템 획득 → 가방 → 재시작을 비교한다.
+랜덤 맵 시드가 다르면 동일 부하의 엄밀한 전후 비교라고 주장하지 않는다.
+
+9. 향후 코드 추가 규칙
+Profiler.h의 고정 Timer/Counter 목록에 domain.operation 이름을 추가한다.
+CPU 구간은 perf::Scope scope(perf::Timer::...); 로 측정한다.
+작업량은 perf::Count(perf::Counter::..., amount); 로 기록한다.
+반복 루프마다 문자열 포맷이나 파일 쓰기를 하지 않는다. 매우 짧은 함수는 카운터를 우선한다.
+Scope가 살아 있는 동안 Summary/Boundary를 호출하지 않는 것을 원칙으로 한다.
+새 렌더 경로는 제출 카운터를 누락하지 않도록 한다. 기존 helper를 거치면 이중 집계하지 않는다.
+새 셰이더/렌더 타깃/행렬 변경 전 큐 제출 여부와 premultiplied alpha를 확인한다.
+표현 계층에는 그래픽 API를 넣지 않고 RenderFrame 명령을 작성한다.
+렌더러에는 게임/SceneGraph 조회를 넣지 않는다. 렌더러_분리_구조.txt의 경계를 유지한다.
+게임은 단일 스레드다. 현재 Profiler/RenderQueue/충돌 스냅샷은 thread-safe가 아니다.
+멀티스레딩 도입 시 스레드별 수집/병합 구조를 먼저 추가한다.
+CollisionWorld::Scope 중 Prop를 변경하면 같은 Scope 안의 다음 질의 전에 Refresh()를 호출한다.
+SceneGraph::Hierarchy() 참조는 구조 변경 후 다음 Hierarchy() 호출까지 보관하지 않는다.
+반복 중 구조를 바꿔야 하면 auto ids = scene.Hierarchy(); 로 ID 목록을 복사한다.
+SpriteComponent/ActorData를 상속해서 Update를 추가하면 WantsUpdate()도 true로 재정의한다.
+
+10. 미적용 항목 및 검증 상태
+패스별 GPU 쿼리, GPU pipeline statistics/오버드로, VRAM·할당별 추적,
+OS 스케줄링·디스크 지연의 외부 추적, 멀티스레드 타임라인은 현재 계측 범위 밖이다.
+기존 미사용 Renderer.cpp 경로는 현재 실행 게임의 계측 대상이 아니다.
+텍스처 아틀라스 통합, 청크 스트리밍, 후처리 해상도/품질 조정은 실측을 보고 결정한다.
+CPU 배치는 GL 상태 보존 비용과 정점 복사 비용이 있으므로 BatchSubmit 시간도 관찰한다.
+지표만으로 병목 원인을 단정하지 않고 필요하면 외부 GPU/CPU 프로파일러로 교차 확인한다.
+
+PerformanceChecks.cpp에 변환 캐시, 충돌 이동·회전·활성·삭제,
+거리장 재사용·무효화, 재시작, JSONL 지표·카운터 초기화 검사 소스를 추가했다.
+검사는 기존 Tests의 다른 소스와 마찬가지로 별도 C++14 이상 콘솔 대상으로 사용한다.
+게임 프로젝트의 main과 합치지 않는다.
+이번 작업에서는 빌드, 검사 실행, 게임 실행, 화면 확인, Git 작업을 하지 않는다.
+코드/형식/프로젝트 참조 정합성 검토와 실제 성능·화면 검증을 구분한다.
+
+2026-10-14 오픈월드 확장
+world.regions_considered / world.regions_culled: 지형 명령 작성에서 검사한 40×40 구역 수 / 화면 밖으로 건너뛴 구역 수.
+기존 world.map_generation에 16개 구역 생성과 구역별 연결성 검사를 포함한다.
+기존 update.enemies와 collision.enemy_pair_tests, navigation.*, render.tiles_*로 확대된 월드 부하를 관찰한다.
+전체 월드는 메모리에 상주하며 지역별 디스크 스트리밍은 아직 없다. 실측 성능은 사용자 실행 후 확인한다.
+
+2026-10-21 구역 인구 및 리스폰 계측
+- world.population_cpu: NPC 이름 생성과 구역별 NPC·적 배치 CPU 시간.
+- world.population_actors: 초기 배치한 NPC·적 Actor 수(기본 500).
+- gameplay.enemy_respawn_cpu: 사망 적의 재배치 후보 선택 및 충돌 검사 CPU 시간.
+- gameplay.respawn_candidates: 검사한 재등장 후보 수. 호출당 최대 32개.
+- gameplay.enemy_respawns: 실제 완료된 재등장 수.
+기존 JSONL 집계의 cpu_inclusive_ms와 counters에 기록한다. GPU 시간이나 개선율을 의미하지 않는다.
+
+2026-10-21 현재 구역 처리 계측
+world.region_activation_cpu: 구역/구조 변경 시 처리 Actor 목록 및 충돌 갱신 CPU 시간.
+world.region_activations: 처리 목록 재작성 횟수.
+world.region_actors_selected: 재작성 시 선택된 Actor 수의 누적값(현재 개수 게이지가 아니다).
+기존 render.actors_considered, world.regions_considered, navigation.cells_checked로
+현재 구역 처리량을 확인한다. 구역 전환 프레임과 정상 프레임을 분리한다.
+
+2026-10-21 주변 8구역 포함
+구역 처리 범위는 플레이어 구역 중심 3×3(대각선 포함)이다.
+맵 내부 9구역, 가장자리 6구역, 모서리 4구역을 포함한다.
+렌더 후보·충돌·AI·컴포넌트 갱신·경로장에 같은 범위를 적용한다.
+기존 world.region_activation_cpu 및 world.region_actors_selected 지표를 그대로 사용한다.
+
+2026-10-21 화면 공간 격자 및 근거리 갱신
+presentation.screen_index_cpu: 정적 경계 유효성 검사, 필요 시 격자 재구축, 화면 후보 조회 CPU 시간.
+presentation.static_bounds_checks: 프레임 간 변경 감지를 위해 검사한 정적 경계 수.
+presentation.screen_index_rebuilds: 실제 화면 공간 격자 재구축 횟수.
+presentation.screen_candidates: 중복 제거한 화면 격자/동적 후보 수 누적.
+update.distant_actors_skipped / update.nearby_actors_updated: 반경 18 기준 제외/갱신 수.
+collision.snapshot_cache_hits: 변경 없는 충돌 상태를 확인해 사각형 재생성을 생략한 횟수.
+기존 render.actors_considered/culled, draw_submissions, shadows_cpu,
+navigation.cells_checked 및 distance_field와 함께 비교한다.
+CPU 시간은 포괄 구간이다. screen_index_cpu는 frame_build_cpu에 포함되므로 더하지 않는다.
+적용 후 빌드·실행·성능 실측은 수행하지 않았다. 개선율은 새 로그에서 확인한다.
+
+2026-10-21 authored sprite 계측
+assets.authored_sprite_load_cpu: 리소스 경로 탐색·RGBA 파일 검증·GPU 업로드를 포함한 CPU 시간.
+assets.authored_sprite_loads/failures: 로딩 성공/실패 횟수.
+기존 assets.texture_upload_bytes, assets.model_memory_hits로 최초 업로드와 재사용을 구분한다.
+Authored 이미지는 사전 생성 파일이며 모델 베이크/기존 디스크 캐시와 별개다.
+이 CPU 시간은 GPU 실행 시간이 아니다. 첫 로딩과 정상 프레임을 분리한다.
+
+2026-10-26 간단한 그림자와 건물 수 감소
+render.simple_shadow_shapes: 작성한 단순 그림자 도형 수(프레임 누적).
+world.buildings_before_reduction: 생성 단계에서 80% 감축 전 실제 건물 수.
+world.buildings_removed: 생성 단계에서 제거한 건물 수.
+기존 presentation.shadows_build_cpu / render.shadows_cpu / render.logical_primitives /
+render.batched_vertices로 CPU 명령 생성·제출 시간과 작업량을 함께 확인한다.
+건물 필터와 충돌 해제 시간은 world.map_generation에 포함된다.
+실행 성능과 GPU 개선율은 측정하지 않았다.
+
+2026-11-04 GLFW 전환 후 비교
+- session_metadata.window_backend="glfw"로 실행 경로를 식별한다.
+- frame.display_cpu, render.swap_wait_cpu, update.total, loop.delta_time_clamps,
+  frame_interval_ms와 지연 GPU 쿼리를 기존 의미로 유지한다.
+- 프레임 대기는 GLFW의 타임아웃 이벤트 대기로 처리하며 약 16ms 업데이트 목표와 최대 50ms dt 제한을 유지한다.
+- 대기 시간은 GPU 실행 시간이나 렌더 제출 CPU 시간에 합산하지 않는다.
+- 폰트 캐시의 192개 한도와 ui.text_rasterize_upload / ui.text_cache_* 비교 지표는 유지한다.
+  Windows 맑은 고딕이 없는 경우에만 Windows에서도 Noto 대체 경로를 사용한다.
+- 프레임버퍼 크기를 기록하므로 고해상도 모니터의 창 논리 크기와 혼동하지 않는다.
+- 같은 빌드 구성·GPU/드라이버·해상도·장면과 동작의 정상 구간을 비교한다.
+  최초 리소스/폰트 준비, 창 리사이즈, 맵·장면 전환, 최소화 구간은 분리한다.
+- 이 변경에서는 빌드와 글꼴 래스터화만 검사했으며 게임 실행·화면 비교·FPS 실측은 하지 않았다.

@@ -1,0 +1,46 @@
+Game_SE 로컬 월드 모니터링
+
+1. 실행
+게임을 직접 빌드하고 실행한다.
+저장소 루트에서 다음 명령으로 로컬 서버를 실행한다(Python 3 필요).
+  py -3 Monitoring/server.py
+브라우저에서 http://127.0.0.1:8765 를 연다.
+종료는 서버 터미널에서 Ctrl+C.
+포트 변경: py -3 Monitoring/server.py --port 8766
+
+2. 수신
+게임은 약 1초마다 %LOCALAPPDATA%\Game_SE\Monitor\world_<PID>.json을 기록한다.
+임시 파일 작성 후 교체하여 부분 JSON 수신을 방지한다.
+GET /snapshot: 최신 스냅샷 JSON(없으면 503).
+GET /events: SSE data 필드에 JSON 메시지를 전달한다.
+monitor_status 메시지의 connected는 마지막 스냅샷이 5초 이내인지 나타낸다.
+게임 종료 후 기존 파일을 보존하며 화면에 연결 끊김을 표시한다.
+여러 게임 실행 시 가장 최근 갱신된 파일 하나를 표시한다.
+GAME_SE_MONITOR=0 환경 변수로 게임 측 기록을 끌 수 있다.
+서버는 127.0.0.1에만 바인딩하며 별도 패키지를 설치하지 않는다.
+
+3. 데이터 의미
+schema_version=1, event=world_snapshot, sequence, process_id, timestamp_ms, towns.
+timestamp_ms는 UTC Unix 밀리초, 좌표는 월드 좌표다.
+towns는 현재 로드된 튜토리얼과 레벨1 구역이며 미로드 오픈월드 전체 통계가 아니다.
+각 구역을 현재의 마을 단위로 취급한다. current=false인 구역은 갱신 루프가 정지해 있다.
+population/npc_count: SceneGraph에서 조회한 Person Actor 수. 플레이어·동물·적 제외.
+active_npc_count: 활성 Person 수. 비활성 Person도 상태 표에 포함한다.
+mob_count: 활성 상태이고 체력이 0보다 큰 Enemy 수.
+mob_slots: 사망 후 리스폰 대기 중인 적도 포함한 Enemy Actor 수.
+NPC id는 문자열이며 구역 ID와 함께 식별한다. 리셋 후 Actor ID는 달라질 수 있다.
+kind는 기존 외형 종류 코드이며 성향 또는 도플갱어 판별 결과가 아니다.
+status는 present/inactive, role은 시민·목격자·조사 대상이다.
+별도 NPC 체력·감정·AI 행동 시스템은 현재 없어 해당 값을 추정하지 않는다.
+분위기·성향·소문 시뮬레이션도 현재 없다. null은 미구현/미확인, 빈 소문 배열은 알려진 소문 없음.
+게임플레이 계층의 Game::town.atmosphere/alignment/rumors/rumorsKnown을 갱신하면 자동 전달된다.
+UTF-8 문자열을 사용하며 인구수는 Actor에서 계산한다. 임의 수치를 넣지 않는다.
+
+4. 성능과 실패
+monitor.snapshot_cpu: 두 구역 순회·직렬화·파일 기록을 포함하는 포괄 CPU 시간.
+monitor.publish_cpu: 파일 작성·교체 CPU 시간(snapshot에 포함, 두 시간을 합산하지 않는다).
+monitor.actors_scanned, monitor.json_bytes, monitor.write_failures: 작업량과 실패 수.
+기존 성능 JSONL 프로파일에 집계된다. GPU 실행 시간이 아니다.
+파일 쓰기는 초당 한 번 동기 처리한다. 큰 월드 도입 시 실측 후 비동기 발행을 검토한다.
+기록 실패는 모니터링만 비활성화하고 stderr에 남긴다.
+실행별 JSON 파일은 자동 삭제하지 않는다. 오래된 파일은 사용자가 정리한다.

@@ -1,0 +1,2433 @@
+{
+  "version": 1,
+  "units": "meters",
+  "up": "+Z",
+  "forward": "-Y",
+  "runtime_export": "glTF 2.0 / GLB (+Y up after exporter conversion)",
+  "style": "cold desaturated contemporary city, flat shaded low poly",
+  "packs": {
+    "humanoid": {
+      "blend": "humanoid.blend",
+      "glb": "humanoid.glb",
+      "mesh_parts": [
+        {
+          "name": "head_angular",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "head",
+          "default": true
+        },
+        {
+          "name": "hair_short",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "hair",
+          "default": true
+        },
+        {
+          "name": "eye_L",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "face",
+          "default": true
+        },
+        {
+          "name": "sleeve_L",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "upper_clothes",
+          "default": true
+        },
+        {
+          "name": "sleeve_lower_L",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "upper_clothes",
+          "default": true
+        },
+        {
+          "name": "hand_L",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "hands",
+          "default": true
+        },
+        {
+          "name": "trouser_upper_L",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "lower_clothes",
+          "default": true
+        },
+        {
+          "name": "trouser_lower_L",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "lower_clothes",
+          "default": true
+        },
+        {
+          "name": "shoe_L",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "feet",
+          "default": true
+        },
+        {
+          "name": "eye_R",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "face",
+          "default": true
+        },
+        {
+          "name": "sleeve_R",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "upper_clothes",
+          "default": true
+        },
+        {
+          "name": "sleeve_lower_R",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "upper_clothes",
+          "default": true
+        },
+        {
+          "name": "hand_R",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "hands",
+          "default": true
+        },
+        {
+          "name": "trouser_upper_R",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "lower_clothes",
+          "default": true
+        },
+        {
+          "name": "trouser_lower_R",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "lower_clothes",
+          "default": true
+        },
+        {
+          "name": "shoe_R",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "feet",
+          "default": true
+        },
+        {
+          "name": "pelvis",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "pelvis",
+          "default": true
+        },
+        {
+          "name": "jacket_torso",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "upper_clothes",
+          "default": true
+        },
+        {
+          "name": "neck",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "neck",
+          "default": true
+        },
+        {
+          "name": "jacket_zip",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "upper_clothes",
+          "default": true
+        },
+        {
+          "name": "torso_variant_brown",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "upper_clothes",
+          "default": false
+        },
+        {
+          "name": "head_variant_round",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "head",
+          "default": false
+        },
+        {
+          "name": "hair_variant_cropped",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "hair",
+          "default": false
+        },
+        {
+          "name": "body_torso_base",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "body",
+          "default": false
+        }
+      ],
+      "rig": "human_v1",
+      "clips": [
+        {
+          "name": "bind_pose",
+          "frames": [
+            1,
+            1
+          ],
+          "seconds": 0.0,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "idle",
+          "frames": [
+            1,
+            60
+          ],
+          "seconds": 1.9666666666666666,
+          "loop": true,
+          "events": {}
+        },
+        {
+          "name": "walk",
+          "frames": [
+            1,
+            30
+          ],
+          "seconds": 0.9666666666666667,
+          "loop": true,
+          "events": {
+            "contact_L": 0,
+            "contact_R": 0.5
+          }
+        },
+        {
+          "name": "run",
+          "frames": [
+            1,
+            20
+          ],
+          "seconds": 0.6333333333333333,
+          "loop": true,
+          "events": {
+            "contact_L": 0,
+            "contact_R": 0.5
+          }
+        },
+        {
+          "name": "turn_left",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "turn_right",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "attack",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {
+            "hit": 0.5
+          }
+        },
+        {
+          "name": "jump",
+          "frames": [
+            1,
+            36
+          ],
+          "seconds": 1.1666666666666667,
+          "loop": false,
+          "events": {}
+        }
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "parent": null,
+          "head": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            0.15000000596046448
+          ]
+        },
+        {
+          "name": "pelvis",
+          "parent": "root",
+          "head": [
+            0.0,
+            0.0,
+            0.9200000166893005
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            1.0499999523162842
+          ]
+        },
+        {
+          "name": "spine",
+          "parent": "pelvis",
+          "head": [
+            0.0,
+            0.0,
+            1.0499999523162842
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            1.4199999570846558
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "spine",
+          "head": [
+            0.0,
+            0.0,
+            1.4199999570846558
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            1.5499999523162842
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "head": [
+            0.0,
+            0.0,
+            1.5499999523162842
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            1.7799999713897705
+          ]
+        },
+        {
+          "name": "upper_arm.L",
+          "parent": "spine",
+          "head": [
+            0.23000000417232513,
+            0.0,
+            1.399999976158142
+          ],
+          "tail": [
+            0.4699999988079071,
+            0.0,
+            1.149999976158142
+          ]
+        },
+        {
+          "name": "forearm.L",
+          "parent": "upper_arm.L",
+          "head": [
+            0.4699999988079071,
+            0.0,
+            1.149999976158142
+          ],
+          "tail": [
+            0.6399999856948853,
+            -0.019999999552965164,
+            0.9800000190734863
+          ]
+        },
+        {
+          "name": "hand.L",
+          "parent": "forearm.L",
+          "head": [
+            0.6399999856948853,
+            -0.019999999552965164,
+            0.9800000190734863
+          ],
+          "tail": [
+            0.699999988079071,
+            -0.019999999552965164,
+            0.9100000262260437
+          ]
+        },
+        {
+          "name": "upper_arm.R",
+          "parent": "spine",
+          "head": [
+            -0.23000000417232513,
+            0.0,
+            1.399999976158142
+          ],
+          "tail": [
+            -0.4699999988079071,
+            0.0,
+            1.149999976158142
+          ]
+        },
+        {
+          "name": "forearm.R",
+          "parent": "upper_arm.R",
+          "head": [
+            -0.4699999988079071,
+            0.0,
+            1.149999976158142
+          ],
+          "tail": [
+            -0.6399999856948853,
+            -0.019999999552965164,
+            0.9800000190734863
+          ]
+        },
+        {
+          "name": "hand.R",
+          "parent": "forearm.R",
+          "head": [
+            -0.6399999856948853,
+            -0.019999999552965164,
+            0.9800000190734863
+          ],
+          "tail": [
+            -0.699999988079071,
+            -0.019999999552965164,
+            0.9100000262260437
+          ]
+        },
+        {
+          "name": "thigh.L",
+          "parent": "pelvis",
+          "head": [
+            0.10999999940395355,
+            0.0,
+            0.9399999976158142
+          ],
+          "tail": [
+            0.10999999940395355,
+            0.0,
+            0.5299999713897705
+          ]
+        },
+        {
+          "name": "shin.L",
+          "parent": "thigh.L",
+          "head": [
+            0.10999999940395355,
+            0.0,
+            0.5299999713897705
+          ],
+          "tail": [
+            0.10999999940395355,
+            0.0,
+            0.11999999731779099
+          ]
+        },
+        {
+          "name": "foot.L",
+          "parent": "shin.L",
+          "head": [
+            0.10999999940395355,
+            0.0,
+            0.11999999731779099
+          ],
+          "tail": [
+            0.10999999940395355,
+            -0.18000000715255737,
+            0.07999999821186066
+          ]
+        },
+        {
+          "name": "thigh.R",
+          "parent": "pelvis",
+          "head": [
+            -0.10999999940395355,
+            0.0,
+            0.9399999976158142
+          ],
+          "tail": [
+            -0.10999999940395355,
+            0.0,
+            0.5299999713897705
+          ]
+        },
+        {
+          "name": "shin.R",
+          "parent": "thigh.R",
+          "head": [
+            -0.10999999940395355,
+            0.0,
+            0.5299999713897705
+          ],
+          "tail": [
+            -0.10999999940395355,
+            0.0,
+            0.11999999731779099
+          ]
+        },
+        {
+          "name": "foot.R",
+          "parent": "shin.R",
+          "head": [
+            -0.10999999940395355,
+            0.0,
+            0.11999999731779099
+          ],
+          "tail": [
+            -0.10999999940395355,
+            -0.18000000715255737,
+            0.07999999821186066
+          ]
+        }
+      ],
+      "variant_files": [
+        {
+          "mesh": "torso_variant_brown",
+          "slot": "upper_clothes",
+          "file": "variants\\humanoid__torso_variant_brown.glb",
+          "replace": "disable existing meshes occupying the same anatomical slot/group"
+        },
+        {
+          "mesh": "head_variant_round",
+          "slot": "head",
+          "file": "variants\\humanoid__head_variant_round.glb",
+          "replace": "disable existing meshes occupying the same anatomical slot/group"
+        },
+        {
+          "mesh": "hair_variant_cropped",
+          "slot": "hair",
+          "file": "variants\\humanoid__hair_variant_cropped.glb",
+          "replace": "disable existing meshes occupying the same anatomical slot/group"
+        },
+        {
+          "mesh": "body_torso_base",
+          "slot": "body",
+          "file": "variants\\humanoid__body_torso_base.glb",
+          "replace": "disable existing meshes occupying the same anatomical slot/group"
+        }
+      ]
+    },
+    "quadruped": {
+      "blend": "quadruped.blend",
+      "glb": "quadruped.glb",
+      "mesh_parts": [
+        {
+          "name": "dog_body",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "body",
+          "default": true
+        },
+        {
+          "name": "neck",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "neck",
+          "default": true
+        },
+        {
+          "name": "dog_head",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "head",
+          "default": true
+        },
+        {
+          "name": "muzzle",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "muzzle",
+          "default": true
+        },
+        {
+          "name": "nose",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "face",
+          "default": true
+        },
+        {
+          "name": "ear_L",
+          "vertices": 9,
+          "triangles": 14,
+          "slot": "ears",
+          "default": true
+        },
+        {
+          "name": "eye_L",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "face",
+          "default": true
+        },
+        {
+          "name": "ear_R",
+          "vertices": 9,
+          "triangles": 14,
+          "slot": "ears",
+          "default": true
+        },
+        {
+          "name": "eye_R",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "face",
+          "default": true
+        },
+        {
+          "name": "front.L",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "front.L_lower",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "front.L_paw",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "feet",
+          "default": true
+        },
+        {
+          "name": "front.R",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "front.R_lower",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "front.R_paw",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "feet",
+          "default": true
+        },
+        {
+          "name": "hind.L",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "hind.L_lower",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "hind.L_paw",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "feet",
+          "default": true
+        },
+        {
+          "name": "hind.R",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "hind.R_lower",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "hind.R_paw",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "feet",
+          "default": true
+        },
+        {
+          "name": "tail",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "tail",
+          "default": true
+        },
+        {
+          "name": "body_variant_dark",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "body",
+          "default": false
+        },
+        {
+          "name": "tail_variant_short",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "tail",
+          "default": false
+        }
+      ],
+      "rig": "quadruped_v1",
+      "clips": [
+        {
+          "name": "bind_pose",
+          "frames": [
+            1,
+            1
+          ],
+          "seconds": 0.0,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "idle",
+          "frames": [
+            1,
+            60
+          ],
+          "seconds": 1.9666666666666666,
+          "loop": true,
+          "events": {}
+        },
+        {
+          "name": "walk",
+          "frames": [
+            1,
+            30
+          ],
+          "seconds": 0.9666666666666667,
+          "loop": true,
+          "events": {
+            "contact_L": 0,
+            "contact_R": 0.5
+          }
+        },
+        {
+          "name": "run",
+          "frames": [
+            1,
+            20
+          ],
+          "seconds": 0.6333333333333333,
+          "loop": true,
+          "events": {
+            "contact_L": 0,
+            "contact_R": 0.5
+          }
+        },
+        {
+          "name": "turn_left",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "turn_right",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "attack",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {
+            "hit": 0.5
+          }
+        },
+        {
+          "name": "jump",
+          "frames": [
+            1,
+            36
+          ],
+          "seconds": 1.1666666666666667,
+          "loop": false,
+          "events": {}
+        }
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "parent": null,
+          "head": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            0.11999999731779099
+          ]
+        },
+        {
+          "name": "spine",
+          "parent": "root",
+          "head": [
+            0.0,
+            0.25999999046325684,
+            0.550000011920929
+          ],
+          "tail": [
+            0.0,
+            -0.25,
+            0.6100000143051147
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "spine",
+          "head": [
+            0.0,
+            -0.25,
+            0.6100000143051147
+          ],
+          "tail": [
+            0.0,
+            -0.4000000059604645,
+            0.7200000286102295
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "head": [
+            0.0,
+            -0.4000000059604645,
+            0.7200000286102295
+          ],
+          "tail": [
+            0.0,
+            -0.5799999833106995,
+            0.7200000286102295
+          ]
+        },
+        {
+          "name": "jaw",
+          "parent": "head",
+          "head": [
+            0.0,
+            -0.4300000071525574,
+            0.6800000071525574
+          ],
+          "tail": [
+            0.0,
+            -0.6499999761581421,
+            0.6600000262260437
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "spine",
+          "head": [
+            0.0,
+            0.3199999928474426,
+            0.5799999833106995
+          ],
+          "tail": [
+            0.0,
+            0.6800000071525574,
+            0.6499999761581421
+          ]
+        },
+        {
+          "name": "front.L",
+          "parent": "spine",
+          "head": [
+            0.12999999523162842,
+            -0.23000000417232513,
+            0.550000011920929
+          ],
+          "tail": [
+            0.12999999523162842,
+            -0.1899999976158142,
+            0.2800000011920929
+          ]
+        },
+        {
+          "name": "front.L.lower",
+          "parent": "front.L",
+          "head": [
+            0.12999999523162842,
+            -0.1899999976158142,
+            0.2800000011920929
+          ],
+          "tail": [
+            0.12999999523162842,
+            -0.23000000417232513,
+            0.07000000029802322
+          ]
+        },
+        {
+          "name": "front.R",
+          "parent": "spine",
+          "head": [
+            -0.12999999523162842,
+            -0.23000000417232513,
+            0.550000011920929
+          ],
+          "tail": [
+            -0.12999999523162842,
+            -0.1899999976158142,
+            0.2800000011920929
+          ]
+        },
+        {
+          "name": "front.R.lower",
+          "parent": "front.R",
+          "head": [
+            -0.12999999523162842,
+            -0.1899999976158142,
+            0.2800000011920929
+          ],
+          "tail": [
+            -0.12999999523162842,
+            -0.23000000417232513,
+            0.07000000029802322
+          ]
+        },
+        {
+          "name": "hind.L",
+          "parent": "spine",
+          "head": [
+            0.12999999523162842,
+            0.23999999463558197,
+            0.550000011920929
+          ],
+          "tail": [
+            0.12999999523162842,
+            0.2800000011920929,
+            0.2800000011920929
+          ]
+        },
+        {
+          "name": "hind.L.lower",
+          "parent": "hind.L",
+          "head": [
+            0.12999999523162842,
+            0.2800000011920929,
+            0.2800000011920929
+          ],
+          "tail": [
+            0.12999999523162842,
+            0.23999999463558197,
+            0.07000000029802322
+          ]
+        },
+        {
+          "name": "hind.R",
+          "parent": "spine",
+          "head": [
+            -0.12999999523162842,
+            0.23999999463558197,
+            0.550000011920929
+          ],
+          "tail": [
+            -0.12999999523162842,
+            0.2800000011920929,
+            0.2800000011920929
+          ]
+        },
+        {
+          "name": "hind.R.lower",
+          "parent": "hind.R",
+          "head": [
+            -0.12999999523162842,
+            0.2800000011920929,
+            0.2800000011920929
+          ],
+          "tail": [
+            -0.12999999523162842,
+            0.23999999463558197,
+            0.07000000029802322
+          ]
+        }
+      ],
+      "variant_files": [
+        {
+          "mesh": "body_variant_dark",
+          "slot": "body",
+          "file": "variants\\quadruped__body_variant_dark.glb",
+          "replace": "disable existing meshes occupying the same anatomical slot/group"
+        },
+        {
+          "mesh": "tail_variant_short",
+          "slot": "tail",
+          "file": "variants\\quadruped__tail_variant_short.glb",
+          "replace": "disable existing meshes occupying the same anatomical slot/group"
+        }
+      ]
+    },
+    "flying": {
+      "blend": "flying.blend",
+      "glb": "flying.glb",
+      "mesh_parts": [
+        {
+          "name": "bird_body",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "body",
+          "default": true
+        },
+        {
+          "name": "bird_head",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "head",
+          "default": true
+        },
+        {
+          "name": "beak",
+          "vertices": 9,
+          "triangles": 14,
+          "slot": "beak",
+          "default": true
+        },
+        {
+          "name": "tail",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "tail",
+          "default": true
+        },
+        {
+          "name": "eye_L",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "face",
+          "default": true
+        },
+        {
+          "name": "wing_L",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "flight_feather_L0",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "flight_feather_L1",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "flight_feather_L2",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "flight_feather_L3",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "leg_L",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "foot_L",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "feet",
+          "default": true
+        },
+        {
+          "name": "eye_R",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "face",
+          "default": true
+        },
+        {
+          "name": "wing_R",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "flight_feather_R0",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "flight_feather_R1",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "flight_feather_R2",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "flight_feather_R3",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "wings",
+          "default": true
+        },
+        {
+          "name": "leg_R",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "legs",
+          "default": true
+        },
+        {
+          "name": "foot_R",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "feet",
+          "default": true
+        },
+        {
+          "name": "body_variant_gray",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "body",
+          "default": false
+        }
+      ],
+      "rig": "flying_v1",
+      "clips": [
+        {
+          "name": "bind_pose",
+          "frames": [
+            1,
+            1
+          ],
+          "seconds": 0.0,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "idle",
+          "frames": [
+            1,
+            60
+          ],
+          "seconds": 1.9666666666666666,
+          "loop": true,
+          "events": {}
+        },
+        {
+          "name": "walk",
+          "frames": [
+            1,
+            30
+          ],
+          "seconds": 0.9666666666666667,
+          "loop": true,
+          "events": {
+            "contact_L": 0,
+            "contact_R": 0.5
+          }
+        },
+        {
+          "name": "run",
+          "frames": [
+            1,
+            20
+          ],
+          "seconds": 0.6333333333333333,
+          "loop": true,
+          "events": {
+            "contact_L": 0,
+            "contact_R": 0.5
+          }
+        },
+        {
+          "name": "turn_left",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "turn_right",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "attack",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": false,
+          "events": {
+            "hit": 0.5
+          }
+        },
+        {
+          "name": "jump",
+          "frames": [
+            1,
+            36
+          ],
+          "seconds": 1.1666666666666667,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "fly",
+          "frames": [
+            1,
+            24
+          ],
+          "seconds": 0.7666666666666667,
+          "loop": true,
+          "events": {}
+        },
+        {
+          "name": "glide",
+          "frames": [
+            1,
+            48
+          ],
+          "seconds": 1.5666666666666667,
+          "loop": true,
+          "events": {}
+        },
+        {
+          "name": "takeoff",
+          "frames": [
+            1,
+            36
+          ],
+          "seconds": 1.1666666666666667,
+          "loop": false,
+          "events": {}
+        },
+        {
+          "name": "land",
+          "frames": [
+            1,
+            36
+          ],
+          "seconds": 1.1666666666666667,
+          "loop": false,
+          "events": {}
+        }
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "parent": null,
+          "head": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            0.10000000149011612
+          ]
+        },
+        {
+          "name": "spine",
+          "parent": "root",
+          "head": [
+            0.0,
+            0.07999999821186066,
+            0.2800000011920929
+          ],
+          "tail": [
+            0.0,
+            -0.10000000149011612,
+            0.3799999952316284
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "spine",
+          "head": [
+            0.0,
+            -0.10000000149011612,
+            0.3799999952316284
+          ],
+          "tail": [
+            0.0,
+            -0.2199999988079071,
+            0.4699999988079071
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "head": [
+            0.0,
+            -0.2199999988079071,
+            0.4699999988079071
+          ],
+          "tail": [
+            0.0,
+            -0.30000001192092896,
+            0.49000000953674316
+          ]
+        },
+        {
+          "name": "jaw",
+          "parent": "head",
+          "head": [
+            0.0,
+            -0.28999999165534973,
+            0.46000000834465027
+          ],
+          "tail": [
+            0.0,
+            -0.38999998569488525,
+            0.44999998807907104
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "spine",
+          "head": [
+            0.0,
+            0.11999999731779099,
+            0.3199999928474426
+          ],
+          "tail": [
+            0.0,
+            0.36000001430511475,
+            0.3199999928474426
+          ]
+        },
+        {
+          "name": "wing.L",
+          "parent": "spine",
+          "head": [
+            0.07999999821186066,
+            0.0,
+            0.3400000035762787
+          ],
+          "tail": [
+            0.3199999928474426,
+            0.029999999329447746,
+            0.3400000035762787
+          ]
+        },
+        {
+          "name": "wingtip.L",
+          "parent": "wing.L",
+          "head": [
+            0.3199999928474426,
+            0.029999999329447746,
+            0.3400000035762787
+          ],
+          "tail": [
+            0.6200000047683716,
+            0.10000000149011612,
+            0.3400000035762787
+          ]
+        },
+        {
+          "name": "leg.L",
+          "parent": "spine",
+          "head": [
+            0.054999999701976776,
+            0.019999999552965164,
+            0.25999999046325684
+          ],
+          "tail": [
+            0.054999999701976776,
+            0.03999999910593033,
+            0.07000000029802322
+          ]
+        },
+        {
+          "name": "wing.R",
+          "parent": "spine",
+          "head": [
+            -0.07999999821186066,
+            0.0,
+            0.3400000035762787
+          ],
+          "tail": [
+            -0.3199999928474426,
+            0.029999999329447746,
+            0.3400000035762787
+          ]
+        },
+        {
+          "name": "wingtip.R",
+          "parent": "wing.R",
+          "head": [
+            -0.3199999928474426,
+            0.029999999329447746,
+            0.3400000035762787
+          ],
+          "tail": [
+            -0.6200000047683716,
+            0.10000000149011612,
+            0.3400000035762787
+          ]
+        },
+        {
+          "name": "leg.R",
+          "parent": "spine",
+          "head": [
+            -0.054999999701976776,
+            0.019999999552965164,
+            0.25999999046325684
+          ],
+          "tail": [
+            -0.054999999701976776,
+            0.03999999910593033,
+            0.07000000029802322
+          ]
+        }
+      ],
+      "variant_files": [
+        {
+          "mesh": "body_variant_gray",
+          "slot": "body",
+          "file": "variants\\flying__body_variant_gray.glb",
+          "replace": "disable existing meshes occupying the same anatomical slot/group"
+        }
+      ]
+    },
+    "residential": {
+      "blend": "residential.blend",
+      "glb": "residential.glb",
+      "mesh_parts": [
+        {
+          "name": "wall",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "sill",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "lintel",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "pier",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "pier.001",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "window_glass",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "frame",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "frame.001",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "frame.002",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "jamb",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "jamb.001",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "lintel.001",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "door",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "floor",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "roof",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "top",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "leg",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "leg.001",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "leg.002",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "leg.003",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "seat",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "back",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "leg.004",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "leg.005",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "leg.006",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "leg.007",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "cabinet",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "cabinet_door",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "body",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "freezer",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "door.001",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "handle",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "body.001",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "drum_window",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "panel",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "oven",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "oven_glass",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "burner",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "burner.001",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "burner.002",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "burner.003",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "frame.003",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "mattress",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "pillow",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "mug",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "body.002",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "neck",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "box",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "body.003",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "fan",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "static",
+          "default": true
+        }
+      ],
+      "rig": null,
+      "clips": [],
+      "assemblies": [
+        {
+          "name": "wall_solid_2m",
+          "root": "module__wall_solid_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "wall_window_2m",
+          "root": "module__wall_window_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "wall_doorway_2m",
+          "root": "module__wall_doorway_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "door_leaf",
+          "root": "module__door_leaf",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "floor_2m",
+          "root": "module__floor_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "roof_2m",
+          "root": "module__roof_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "table",
+          "root": "module__table",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "chair",
+          "root": "module__chair",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "cabinet_base",
+          "root": "module__cabinet_base",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "cabinet_door",
+          "root": "module__cabinet_door",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "refrigerator",
+          "root": "module__refrigerator",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "washing_machine",
+          "root": "module__washing_machine",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "stove",
+          "root": "module__stove",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "bed_frame",
+          "root": "module__bed_frame",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "mattress",
+          "root": "module__mattress",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "pillow",
+          "root": "module__pillow",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "mug",
+          "root": "module__mug",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.01
+        },
+        {
+          "name": "bottle",
+          "root": "module__bottle",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.01
+        },
+        {
+          "name": "cardboard_box",
+          "root": "module__cardboard_box",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "air_conditioner",
+          "root": "module__air_conditioner",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        }
+      ]
+    },
+    "environment": {
+      "blend": "environment.blend",
+      "glb": "environment.glb",
+      "mesh_parts": [
+        {
+          "name": "trunk",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "branch",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "crown",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "crown_side",
+          "vertices": 26,
+          "triangles": 48,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "guard",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "pole",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "arm",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "housing",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "light",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "bracket",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "diffuser",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "paving",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "asphalt",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "curb",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "post",
+          "vertices": 16,
+          "triangles": 28,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "brick_wall",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "concrete_wall",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "metal_wall",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        },
+        {
+          "name": "glass_panel",
+          "vertices": 8,
+          "triangles": 12,
+          "slot": "static",
+          "default": true
+        }
+      ],
+      "rig": null,
+      "clips": [],
+      "assemblies": [
+        {
+          "name": "tree_trunk",
+          "root": "module__tree_trunk",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "tree_crown",
+          "root": "module__tree_crown",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "tree_guard",
+          "root": "module__tree_guard",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "street_lamp",
+          "root": "module__street_lamp",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "wall_lamp",
+          "root": "module__wall_lamp",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "sidewalk_2m",
+          "root": "module__sidewalk_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "road_2m",
+          "root": "module__road_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "curb_2m",
+          "root": "module__curb_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "bollard",
+          "root": "module__bollard",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "facade_brick_2m",
+          "root": "module__facade_brick_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "facade_concrete_2m",
+          "root": "module__facade_concrete_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "facade_metal_2m",
+          "root": "module__facade_metal_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        },
+        {
+          "name": "facade_glass_2m",
+          "root": "module__facade_glass_2m",
+          "assembly_origin": "root local (0,0,0)",
+          "snap_grid_m": 0.1
+        }
+      ]
+    }
+  },
+  "materials": {
+    "concrete": {
+      "base_color": [
+        0.27,
+        0.3,
+        0.32
+      ],
+      "roughness": 0.93,
+      "metallic": 0
+    },
+    "plaster": {
+      "base_color": [
+        0.48,
+        0.49,
+        0.46
+      ],
+      "roughness": 0.9,
+      "metallic": 0
+    },
+    "brick": {
+      "base_color": [
+        0.27,
+        0.18,
+        0.16
+      ],
+      "roughness": 0.95,
+      "metallic": 0
+    },
+    "asphalt": {
+      "base_color": [
+        0.075,
+        0.09,
+        0.105
+      ],
+      "roughness": 0.98,
+      "metallic": 0
+    },
+    "steel": {
+      "base_color": [
+        0.17,
+        0.21,
+        0.24
+      ],
+      "roughness": 0.45,
+      "metallic": 0.65
+    },
+    "glass": {
+      "base_color": [
+        0.08,
+        0.17,
+        0.21
+      ],
+      "roughness": 0.23,
+      "metallic": 0.25
+    },
+    "wood": {
+      "base_color": [
+        0.26,
+        0.2,
+        0.15
+      ],
+      "roughness": 0.85,
+      "metallic": 0
+    },
+    "bark": {
+      "base_color": [
+        0.17,
+        0.15,
+        0.13
+      ],
+      "roughness": 0.98,
+      "metallic": 0
+    },
+    "foliage": {
+      "base_color": [
+        0.12,
+        0.21,
+        0.17
+      ],
+      "roughness": 0.96,
+      "metallic": 0
+    },
+    "cloth_dark": {
+      "base_color": [
+        0.075,
+        0.105,
+        0.14
+      ],
+      "roughness": 0.97,
+      "metallic": 0
+    },
+    "cloth_gray": {
+      "base_color": [
+        0.25,
+        0.29,
+        0.29
+      ],
+      "roughness": 0.95,
+      "metallic": 0
+    },
+    "cloth_brown": {
+      "base_color": [
+        0.28,
+        0.22,
+        0.18
+      ],
+      "roughness": 0.95,
+      "metallic": 0
+    },
+    "skin": {
+      "base_color": [
+        0.56,
+        0.43,
+        0.35
+      ],
+      "roughness": 0.85,
+      "metallic": 0
+    },
+    "hair": {
+      "base_color": [
+        0.055,
+        0.048,
+        0.044
+      ],
+      "roughness": 0.95,
+      "metallic": 0
+    },
+    "eye": {
+      "base_color": [
+        0.025,
+        0.033,
+        0.035
+      ],
+      "roughness": 0.5,
+      "metallic": 0
+    },
+    "fur": {
+      "base_color": [
+        0.23,
+        0.22,
+        0.2
+      ],
+      "roughness": 0.98,
+      "metallic": 0
+    },
+    "feather": {
+      "base_color": [
+        0.07,
+        0.085,
+        0.105
+      ],
+      "roughness": 0.9,
+      "metallic": 0
+    },
+    "beak": {
+      "base_color": [
+        0.32,
+        0.3,
+        0.23
+      ],
+      "roughness": 0.8,
+      "metallic": 0
+    },
+    "white_enamel": {
+      "base_color": [
+        0.61,
+        0.64,
+        0.63
+      ],
+      "roughness": 0.4,
+      "metallic": 0.1
+    },
+    "lamp": {
+      "base_color": [
+        0.7,
+        0.76,
+        0.66
+      ],
+      "roughness": 0.3,
+      "metallic": 0
+    }
+  },
+  "animation_blending": {
+    "fps": 30,
+    "rotation_interpolation": "shortest-path quaternion SLERP after sampling local bone transforms",
+    "locomotion": {
+      "idle_walk_blend_seconds": 0.18,
+      "walk_run_blend_seconds": 0.22,
+      "walk_run_phase_sync": "normalize cycle to 0..1; align left/right contacts at 0 and 0.5",
+      "speeds_mps": {
+        "humanoid": {
+          "walk": 1.4,
+          "run": 4.0
+        },
+        "quadruped": {
+          "walk": 1.0,
+          "run": 3.5
+        },
+        "flying": {
+          "walk": 0.45,
+          "run": 0.9,
+          "fly": 4.0
+        }
+      }
+    },
+    "turn": {
+      "clips": [
+        "turn_left",
+        "turn_right"
+      ],
+      "angle_degrees": 90,
+      "blend_seconds": 0.15,
+      "root_yaw_policy": "apply sampled root yaw OR controller yaw; never both",
+      "moving_turn": "blend locomotion and turn pose; apply controller yaw; remove clip root yaw",
+      "reference": "bind_pose, shared rest skeleton"
+    },
+    "attack": {
+      "blend_in_seconds": 0.1,
+      "blend_out_seconds": 0.18,
+      "hit_normalized_time": 0.5,
+      "humanoid_upper_body_mask": [
+        "spine",
+        "neck",
+        "head",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R"
+      ],
+      "mask_rule": "use local bone overrides over locomotion; root/pelvis/legs remain locomotion"
+    },
+    "jump": {
+      "blend_seconds": 0.12,
+      "takeoff": 0,
+      "apex": 0.5,
+      "land": 1,
+      "root_z_policy": "preview trajectory only; when gameplay supplies height remove root Z to avoid double motion"
+    },
+    "flight": {
+      "takeoff_to_fly_blend_seconds": 0.16,
+      "fly_glide_blend_seconds": 0.25,
+      "glide_land_blend_seconds": 0.2,
+      "height_continuity": "carry end altitude into fly/glide; land starts at 0.8m preview offset; controller owns real altitude"
+    },
+    "limitations": [
+      "prototype authored keyframes; no IK or automatic foot locking",
+      "gait phase markers are nominal; retime and foot-lock for final movement speeds",
+      "Euler curves in Blender; runtime should sample to quaternion before blending"
+    ]
+  }
+}
