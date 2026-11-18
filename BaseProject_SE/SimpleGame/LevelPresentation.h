@@ -87,6 +87,35 @@ class LevelPresentation : public CityPresentation
         return chunk;
     }
 
+    void SafeRegionBorder(int originX, int originY)
+    {
+        constexpr float width = .18f;
+        const Color green(.21f, .86f, .36f);
+        const float left = float(originX);
+        const float top = float(originY);
+        const float right = left + LevelMap::RegionSize;
+        const float bottom = top + LevelMap::RegionSize;
+        const std::array<render::Point, 4> outer{
+            TerrainPoint(left, top),
+            TerrainPoint(right, top),
+            TerrainPoint(right, bottom),
+            TerrainPoint(left, bottom)};
+        const std::array<render::Point, 4> inner{
+            TerrainPoint(left + width, top + width),
+            TerrainPoint(right - width, top + width),
+            TerrainPoint(right - width, bottom - width),
+            TerrainPoint(left + width, bottom - width)};
+        for (size_t side = 0; side < outer.size(); ++side)
+        {
+            const size_t next = (side + 1) % outer.size();
+            Quad({outer[side].x, outer[side].y},
+                 {outer[next].x, outer[next].y},
+                 {inner[next].x, inner[next].y},
+                 {inner[side].x, inner[side].y},
+                 green);
+        }
+    }
+
     void Terrain(const LevelOne& game, game::ActorId id, float time)
     {
         if (terrainMap != &game.map || terrainGeneration != game.map.Generation())
@@ -155,6 +184,10 @@ class LevelPresentation : public CityPresentation
             if (visibleCount == previousCount)
             {
                 perf::Count(perf::Counter::RegionsCulled);
+            }
+            else if (game.map.Kind(region) == LevelMap::RegionKind::Safe)
+            {
+                SafeRegionBorder(originX, originY);
             }
         }
         {
