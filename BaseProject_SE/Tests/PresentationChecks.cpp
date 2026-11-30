@@ -54,6 +54,122 @@ size_t PassSize(const render::RenderFrame& frame, render::Pass pass)
     return count;
 }
 
+std::uint64_t Metric(const std::string& record, const char* name)
+{
+    const std::string key = std::string("\"") + name + "\":";
+    const auto start = record.find(key);
+    Require(start != std::string::npos, "Screen cache metric missing");
+    return std::stoull(record.substr(start + key.size()));
+}
+
+void ScreenCacheChecks()
+{
+    auto storage = std::make_unique<tutorial::LevelOne>();
+    auto& level = *storage;
+    tutorial::LevelPresentation presentation;
+    level.props.clear();
+    level.people.clear();
+    level.animals.clear();
+    level.enemies.clear();
+    level.drops.clear();
+    level.numbers.clear();
+    level.scene.Find(level.terrainId)->visible = false;
+    level.scene.Find(level.rainId)->visible = false;
+    level.player = {84, 84};
+    level.props = {{84, 84, 1, 1, 50, 0}, {120, 120, 1, 1, 50, 1}, {85, 84, .5f, .5f, 170, 2}};
+    const auto nearId = level.props.IdAt(0);
+    auto& group = level.scene.Spawn("prop group");
+    level.scene.Attach(nearId, group.Id());
+    level.scene.Attach(level.props.IdAt(1), group.Id());
+    level.SyncRegion();
+
+    auto& profile = perf::Profiler::Get();
+    std::string record;
+    profile.Start(
+        [&](const std::string& line)
+        {
+            record = line;
+        });
+    const auto check = [&](std::uint64_t bounds, std::uint64_t buckets)
+    {
+        profile.Summary();
+        Require(Metric(record, "presentation.static_bounds_checks") == bounds,
+                "Unchanged prop bounds were recalculated or a changed prop was missed");
+        Require(Metric(record, "presentation.screen_bucket_updates") == buckets,
+                "Screen grid did not update exactly the affected entries");
+    };
+    presentation.Build(level);
+    check(3, 3);
+    presentation.Build(level);
+    check(0, 0);
+    level.player.x += .1f;
+    presentation.Build(level);
+    check(0, 0);
+
+    level.numbers.push_back({level.player, L"new", 1.f, false});
+    level.SyncRegion();
+    presentation.Build(level);
+    check(0, 0);
+    Require(Metric(record, "presentation.screen_index_reconciles") == 1,
+            "Structure changes did not reconcile candidates");
+
+    group.localTransform.position.x = 36;
+    Require(!FindModel(presentation.Build(level), "city_resource_v1_building_0"),
+            "Parent movement retained stale visible prop bounds");
+    check(2, 4);
+    group.localTransform.position.x = 0;
+    Require(bool(FindModel(presentation.Build(level), "city_resource_v1_building_0")),
+            "Parent movement did not restore visible prop");
+    check(2, 4);
+    auto& prop =
+        level.scene.Find(nearId)->GetComponent<tutorial::ActorData<tutorial::Prop>>()->value;
+    prop.w = 2;
+    prop.d = 3;
+    presentation.Build(level);
+    check(1, 2);
+    prop.h = 75;
+    presentation.Build(level);
+    check(1, 2);
+    prop.h = 100000;
+    presentation.Build(level);
+    check(1, 2);
+    prop.h = 75;
+    presentation.Build(level);
+    check(1, 2);
+    group.localTransform.rotation = .2f;
+    group.localTransform.scale = {1.25f, -1.5f, 2};
+    presentation.Build(level);
+    check(2, 4);
+    group.localTransform = {};
+    presentation.Build(level);
+    check(2, 4);
+
+    auto& other = level.scene.Spawn("new parent");
+    other.localTransform.position.x = 36;
+    level.scene.Attach(nearId, other.Id());
+    level.SyncRegion();
+    Require(!FindModel(presentation.Build(level), "city_resource_v1_building_0"),
+            "Reparenting retained the old transform chain");
+    check(1, 2);
+    presentation.Build(level);
+    check(0, 0);
+    level.scene.Destroy(group.Id());
+    level.scene.Destroy(nearId);
+    level.scene.FlushDestroyed();
+    level.SyncRegion();
+    presentation.Build(level);
+    check(0, 2);
+    level.player = {3.5f, 3.5f};
+    level.SyncRegion();
+    presentation.Build(level);
+    check(0, 1);
+    level.player = {84, 84};
+    level.SyncRegion();
+    presentation.Build(level);
+    check(1, 1);
+    profile.Stop();
+}
+
 class RecipeCheck : public tutorial::CityPresentation
 {
 public:
@@ -187,5 +303,6 @@ int main()
     Require(sprite.model->commands.front().flash == 0
                 && sprite.model->commands.front().transform.tx == 0,
             "Model recipe inherited transient Actor state");
+    ScreenCacheChecks();
     std::cout << "Presentation boundary checks passed\n";
 }

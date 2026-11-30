@@ -675,8 +675,10 @@ protected:
                 (std::max)(groundY, groundY - world.position.z) + extentY};
     }
 
+    template <class BoundsForActor>
     std::vector<game::ActorId> VisibleActors(const Game& game,
-                                             const std::vector<game::ActorId>* candidates = nullptr)
+                                             const std::vector<game::ActorId>* candidates,
+                                             BoundsForActor boundsForActor)
     {
         perf::Scope profile(perf::Timer::Culling);
         return game.scene.RenderOrder(
@@ -689,7 +691,7 @@ protected:
                 {
                     return true;
                 }
-                auto bounds = Bounds(actor, world);
+                auto bounds = boundsForActor(actor, world);
                 bool outside = bounds.maxX < cx - 672 || bounds.minX > cx + 672
                                || bounds.maxY < cy - 432 || bounds.minY > cy + 432;
                 if (outside)
@@ -699,6 +701,17 @@ protected:
                 return !outside;
             },
             candidates);
+    }
+
+    std::vector<game::ActorId> VisibleActors(const Game& game,
+                                             const std::vector<game::ActorId>* candidates = nullptr)
+    {
+        return VisibleActors(game,
+                             candidates,
+                             [this](const game::Actor& actor, const game::WorldTransform& world)
+                             {
+                                 return Bounds(actor, world);
+                             });
     }
 
     void DrawCommonActor(const Game& game, const game::Actor& actor)

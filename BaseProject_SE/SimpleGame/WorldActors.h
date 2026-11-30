@@ -111,6 +111,8 @@ struct Enemy
 
     Point position;
     Point home;
+    std::vector<Point> returnPath;
+    bool returning = false;
     Point waypoint{0, 0};
     int health = BaseHealth;
     int maxHealth = BaseHealth;

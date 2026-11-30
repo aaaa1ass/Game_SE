@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "LevelMap.h"
 
 namespace tutorial
@@ -7,14 +7,39 @@ class LevelOne : public Game
 {
     std::array<int, LevelMap::CellCount> navigation;
     float navigationTimer = 0;
+    bool playerWasSafe = true;
     unsigned run = 0;
     static constexpr float SimulationRadius = 18.f;
+    static constexpr float EnemyChaseRadius = 10.f;
     // Temporary profiling switch: terrain collision remains enabled.
     static constexpr bool EnemyCollisionEnabled = false;
     int processingRegion = -1;
     std::uint64_t indexedStructureRevision = 0;
     std::mt19937 populationRandom;
     std::array<std::vector<Point>, LevelMap::RegionCount> regionFloors;
+
+    static void RecordEnemyStep(Enemy& enemy, Point destination)
+    {
+        if (destination.x == enemy.position.x && destination.y == enemy.position.y)
+        {
+            return;
+        }
+        // Keep actual axis movement so reversing the path preserves corner clearance.
+        if (!enemy.returnPath.empty())
+        {
+            Point previous = enemy.returnPath.back();
+            bool sameX = previous.x == enemy.position.x && previous.x == destination.x;
+            bool sameY = previous.y == enemy.position.y && previous.y == destination.y;
+            float dot = (enemy.position.x - previous.x) * (destination.x - enemy.position.x)
+                        + (enemy.position.y - previous.y) * (destination.y - enemy.position.y);
+            if ((sameX || sameY) && dot > 0)
+            {
+                return;
+            }
+        }
+        enemy.returnPath.push_back(enemy.position);
+        perf::Count(perf::Counter::EnemyReturnPoints);
+    }
 
     static void SetEnemySpawn(Enemy& enemy, Point position)
     {
@@ -28,6 +53,8 @@ class LevelOne : public Game
         const float distance = std::sqrt(dx * dx + dy * dy);
 
         enemy.position = enemy.home = enemy.waypoint = position;
+        enemy.returnPath.clear();
+        enemy.returning = false;
         enemy.level = (std::min)(maxEnemyLevel, 1 + int(distance / distancePerLevel));
         enemy.maxHealth = Enemy::BaseHealth + Enemy::BaseHealth * (enemy.level - 1) / 4;
         enemy.health = enemy.maxHealth;
@@ -53,8 +80,8 @@ class LevelOne : public Game
             Point p = cells[populationRandom() % cells.size()];
             float dx = p.x - enemy.position.x;
             float dy = p.y - enemy.position.y;
-            if (dx * dx + dy * dy < 9 || Distance(p) < 4 || map.Safe(p) || !map.Walkable(p.x, p.y)
-                || !EnemyPathClear(enemy, p, p))
+            if (dx * dx + dy * dy < 9 || Distance(p) < 4 || !map.EnemySpawnAllowed(p)
+                || !map.Walkable(p.x, p.y) || !EnemyPathClear(enemy, p, p))
             {
                 continue;
             }
@@ -228,6 +255,8 @@ class LevelOne : public Game
                 ++kills;
                 enemy.windup = 0;
                 enemy.respawn = 1;
+                enemy.returning = false;
+                enemy.returnPath.clear();
                 AddExperience(enemy.boss ? 250 : 25);
                 if (enemy.boss)
                 {
@@ -304,8 +333,11 @@ public:
                           || role == WorldRole::Marker || id == playerId
                           || role == WorldRole::Attack || role == WorldRole::LevelUp;
             auto p = scene.World(id).position;
+            const auto* enemyData = actor->GetComponent<ActorData<Enemy>>();
+            bool displacedEnemy =
+                enemyData && enemyData->value.health > 0 && !enemyData->value.returnPath.empty();
             actor->processingEnabled =
-                global || map.InProcessingRange(map.RegionAt({p.x, p.y}), region);
+                global || displacedEnemy || map.InProcessingRange(map.RegionAt({p.x, p.y}), region);
             if (actor->processingEnabled)
             {
                 regionActors.push_back(id);
@@ -393,6 +425,7 @@ public:
         map.collisionScene = &scene;
         map.collisionCache = &collisions;
         player = map.entrance;
+        playerWasSafe = map.Safe(player);
         people.clear();
         animals.clear();
         enemies.clear();
@@ -476,6 +509,10 @@ public:
                     }
                     else
                     {
+                        if (!map.EnemySpawnAllowed(p))
+                        {
+                            continue;
+                        }
                         Enemy enemy{};
                         SetEnemySpawn(enemy, p);
                         enemies.push_back(enemy);
@@ -650,10 +687,31 @@ public:
         }
         {
             perf::Scope enemyProfile(perf::Timer::Enemies);
+            const bool playerSafe = map.Safe(player);
+            const bool enteredSafe = playerSafe && !playerWasSafe;
+            playerWasSafe = playerSafe;
             for (auto& enemy : enemies)
             {
+                if (enteredSafe && enemy.health > 0)
+                {
+                    enemy.health = enemy.maxHealth;
+                    enemy.flash = 0;
+                }
+                if (playerSafe)
+                {
+                    enemy.windup = 0;
+                }
+                if (playerSafe && enemy.health > 0 && !enemy.returnPath.empty())
+                {
+                    enemy.returning = true;
+                }
                 float distance = Distance(enemy.position);
-                if (distance > SimulationRadius)
+                if (enemy.returning && !playerSafe && distance <= EnemyChaseRadius)
+                {
+                    enemy.returning = false;
+                    enemy.waypoint = enemy.position;
+                }
+                if (distance > SimulationRadius && !enemy.returning)
                 {
                     perf::Count(perf::Counter::DistantActorsSkipped);
                     continue;
@@ -693,12 +751,12 @@ public:
                     }
                     continue;
                 }
-                if (map.Safe(player))
+                if (playerSafe && !enemy.returning)
                 {
                     enemy.windup = 0;
                     continue;
                 }
-                if (distance < 1.2f && map.ClearLine(enemy.position, player))
+                if (!enemy.returning && distance < 1.2f && map.ClearLine(enemy.position, player))
                 {
                     if (enemy.cooldown <= 0)
                     {
@@ -706,12 +764,56 @@ public:
                     }
                     continue;
                 }
-                if (distance > 10)
+                if (!enemy.returning && distance > EnemyChaseRadius)
                 {
                     continue;
                 }
                 Point next = player;
-                if (!map.ClearLine(enemy.position, player, .22f))
+                if (enemy.returning)
+                {
+                    perf::Count(perf::Counter::EnemyReturnUpdates);
+                    float remaining = enemy.MoveSpeed() * dt;
+                    while (!enemy.returnPath.empty() && remaining > 0)
+                    {
+                        Point target = enemy.returnPath.back();
+                        float returnX = target.x - enemy.position.x;
+                        float returnY = target.y - enemy.position.y;
+                        float returnLength = std::sqrt(returnX * returnX + returnY * returnY);
+                        if (returnLength < .0001f)
+                        {
+                            enemy.returnPath.pop_back();
+                            continue;
+                        }
+                        float step = (std::min)(remaining, returnLength);
+                        Point candidate{enemy.position.x + returnX * step / returnLength,
+                                        enemy.position.y + returnY * step / returnLength};
+                        if (map.Safe(candidate) || !map.Walkable(candidate.x, candidate.y)
+                            || !EnemyPathClear(enemy, enemy.position, candidate))
+                        {
+                            break;
+                        }
+                        enemy.position = candidate;
+                        enemy.moving = true;
+                        enemy.animation += step * 2;
+                        remaining -= step;
+                        float screenX = returnX - returnY;
+                        float screenY = returnX + returnY;
+                        enemy.direction = std::abs(screenX) > std::abs(screenY)
+                                              ? (screenX > 0 ? 2 : 1)
+                                              : (screenY > 0 ? 0 : 3);
+                        if (step == returnLength)
+                        {
+                            enemy.returnPath.pop_back();
+                        }
+                    }
+                    if (enemy.returnPath.empty())
+                    {
+                        enemy.returning = false;
+                        enemy.waypoint = enemy.position;
+                    }
+                    continue;
+                }
+                else if (!map.ClearLine(enemy.position, player, .22f))
                 {
                     int x = int(enemy.position.x), y = int(enemy.position.y);
                     if (x < 0 || y < 0 || x >= LevelMap::Width || y >= LevelMap::Height)
@@ -767,6 +869,7 @@ public:
                         && !map.Safe(candidate) && map.Walkable(candidate.x, candidate.y)
                         && EnemyPathClear(enemy, enemy.position, candidate))
                     {
+                        RecordEnemyStep(enemy, candidate);
                         enemy.position.x += dx;
                     }
                     candidate = {enemy.position.x, enemy.position.y + dy};
@@ -774,6 +877,7 @@ public:
                         && !map.Safe(candidate) && map.Walkable(candidate.x, candidate.y)
                         && EnemyPathClear(enemy, enemy.position, candidate))
                     {
+                        RecordEnemyStep(enemy, candidate);
                         enemy.position.y += dy;
                     }
                     dx = enemy.position.x - before.x;
@@ -781,13 +885,13 @@ public:
                     float travel = std::sqrt(dx * dx + dy * dy);
                     enemy.moving = travel > .0001f;
                     enemy.animation += travel * 2;
-                    if (!enemy.moving)
+                    if (enemy.moving)
                     {
-                        continue;
+                        float screenX = dx - dy, screenY = dx + dy;
+                        enemy.direction = std::abs(screenX) > std::abs(screenY)
+                                              ? (screenX > 0 ? 2 : 1)
+                                              : (screenY > 0 ? 0 : 3);
                     }
-                    float screenX = dx - dy, screenY = dx + dy;
-                    enemy.direction = std::abs(screenX) > std::abs(screenY) ? (screenX > 0 ? 2 : 1)
-                                                                            : (screenY > 0 ? 0 : 3);
                 }
             }
         }

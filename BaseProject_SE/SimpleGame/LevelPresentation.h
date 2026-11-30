@@ -229,14 +229,46 @@ class LevelPresentation : public CityPresentation
 
     struct IndexedProp
     {
-        game::ActorId id;
-        ScreenBounds bounds;
+        const Prop* prop = nullptr;
+        std::vector<const game::Actor*> ancestors;
+        std::vector<game::Transform> transforms;
+        std::array<float, 3> dimensions{};
+        int kind = 0;
+        ScreenBounds bounds{};
+
+        bool Changed() const
+        {
+            if (dimensions != std::array<float, 3>{prop->w, prop->d, prop->h} || kind != prop->kind
+                || transforms.size() != ancestors.size())
+            {
+                return true;
+            }
+            for (size_t index = 0; index < ancestors.size(); ++index)
+            {
+                if (!(transforms[index] == ancestors[index]->localTransform))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void Capture()
+        {
+            dimensions = {prop->w, prop->d, prop->h};
+            kind = prop->kind;
+            transforms.clear();
+            for (const auto* ancestor : ancestors)
+            {
+                transforms.push_back(ancestor->localTransform);
+            }
+        }
     };
 
     const game::SceneGraph* indexedScene = nullptr;
     std::uint64_t renderStructureRevision = 0;
     int renderRegion = -1;
-    std::vector<IndexedProp> indexedProps;
+    std::map<game::ActorId, IndexedProp> indexedProps;
     std::map<game::ActorId, size_t> renderRanks;
     std::vector<game::ActorId> dynamicCandidates;
     std::map<std::pair<int, int>, std::vector<game::ActorId>> screenBuckets;
@@ -247,15 +279,64 @@ class LevelPresentation : public CityPresentation
         return int(std::floor(value / 256.f));
     }
 
+    void IndexBounds(game::ActorId id, const ScreenBounds& bounds, bool insert)
+    {
+        perf::Count(perf::Counter::ScreenBucketUpdates);
+        int x0 = ScreenCell(bounds.minX), x1 = ScreenCell(bounds.maxX);
+        int y0 = ScreenCell(bounds.minY), y1 = ScreenCell(bounds.maxY);
+        if ((double(x1) - x0 + 1) * (double(y1) - y0 + 1) > 4096)
+        {
+            if (insert)
+            {
+                oversizedCandidates.push_back(id);
+            }
+            else
+            {
+                oversizedCandidates.erase(
+                    std::remove(oversizedCandidates.begin(), oversizedCandidates.end(), id),
+                    oversizedCandidates.end());
+            }
+            return;
+        }
+        for (int y = y0; y <= y1; ++y)
+        {
+            for (int x = x0; x <= x1; ++x)
+            {
+                if (insert)
+                {
+                    screenBuckets[{x, y}].push_back(id);
+                    continue;
+                }
+                auto bucket = screenBuckets.find({x, y});
+                if (bucket != screenBuckets.end())
+                {
+                    auto& ids = bucket->second;
+                    ids.erase(std::remove(ids.begin(), ids.end(), id), ids.end());
+                    if (ids.empty())
+                    {
+                        screenBuckets.erase(bucket);
+                    }
+                }
+            }
+        }
+    }
+
     std::vector<game::ActorId> ScreenCandidates(const LevelOne& game)
     {
         perf::Scope profile(perf::Timer::ScreenIndex);
-        bool rebuild = indexedScene != &game.scene
-                       || renderStructureRevision != game.scene.StructureRevision()
-                       || renderRegion != game.CurrentRegion();
-        if (rebuild)
+        const bool sceneChanged = indexedScene != &game.scene;
+        const int currentRegion = game.CurrentRegion();
+        if (sceneChanged)
         {
             indexedProps.clear();
+            screenBuckets.clear();
+            oversizedCandidates.clear();
+            perf::Count(perf::Counter::ScreenIndexRebuilds);
+        }
+        if (sceneChanged || renderStructureRevision != game.scene.StructureRevision()
+            || renderRegion != currentRegion)
+        {
+            // Reconcile membership before reading pointers to actors or their components.
             renderRanks.clear();
             dynamicCandidates.clear();
             for (auto id : game.regionActors)
@@ -266,61 +347,62 @@ class LevelPresentation : public CityPresentation
                     continue;
                 }
                 renderRanks[id] = renderRanks.size();
-                if (actor->GetComponent<ActorData<Prop>>())
+                if (const auto* data = actor->GetComponent<ActorData<Prop>>())
                 {
-                    indexedProps.push_back({id, Bounds(*actor, game.scene.World(id))});
+                    auto& entry = indexedProps[id];
+                    entry.prop = &data->value;
+                    entry.ancestors.clear();
+                    for (auto* ancestor = actor; ancestor;
+                         ancestor = game.scene.Find(ancestor->Parent()))
+                    {
+                        entry.ancestors.push_back(ancestor);
+                    }
                 }
                 else
                 {
                     dynamicCandidates.push_back(id);
                 }
             }
-        }
-        else
-        {
-            // Direct edits to public transforms must remain visible, including parent changes.
-            for (auto& entry : indexedProps)
+            for (auto entry = indexedProps.begin(); entry != indexedProps.end();)
             {
-                const auto* actor = game.scene.Find(entry.id);
-                if (!actor)
+                if (renderRanks.count(entry->first))
                 {
+                    ++entry;
                     continue;
                 }
-                perf::Count(perf::Counter::ScreenBoundsChecks);
-                auto bounds = Bounds(*actor, game.scene.World(entry.id));
-                if (!(bounds == entry.bounds))
+                if (!entry->second.transforms.empty())
                 {
-                    entry.bounds = bounds;
-                    rebuild = true;
+                    IndexBounds(entry->first, entry->second.bounds, false);
                 }
+                entry = indexedProps.erase(entry);
             }
+            perf::Count(perf::Counter::ScreenIndexReconciles);
         }
-        if (rebuild)
+        for (auto& [id, entry] : indexedProps)
         {
-            screenBuckets.clear();
-            oversizedCandidates.clear();
-            for (const auto& entry : indexedProps)
+            // Public field writes remain supported without resolving unchanged world transforms.
+            perf::Count(perf::Counter::ScreenStateChecks);
+            if (!entry.Changed())
             {
-                int x0 = ScreenCell(entry.bounds.minX), x1 = ScreenCell(entry.bounds.maxX);
-                int y0 = ScreenCell(entry.bounds.minY), y1 = ScreenCell(entry.bounds.maxY);
-                if ((double(x1) - x0 + 1) * (double(y1) - y0 + 1) > 4096)
-                {
-                    oversizedCandidates.push_back(entry.id);
-                    continue;
-                }
-                for (int y = y0; y <= y1; ++y)
-                {
-                    for (int x = x0; x <= x1; ++x)
-                    {
-                        screenBuckets[{x, y}].push_back(entry.id);
-                    }
-                }
+                continue;
             }
-            perf::Count(perf::Counter::ScreenIndexRebuilds);
+            perf::Scope boundsProfile(perf::Timer::ScreenBoundsUpdate);
+            perf::Count(perf::Counter::ScreenBoundsChecks);
+            auto bounds = Bounds(*entry.ancestors.front(), game.scene.World(id));
+            if (entry.transforms.empty() || !(bounds == entry.bounds))
+            {
+                if (!entry.transforms.empty())
+                {
+                    IndexBounds(id, entry.bounds, false);
+                }
+                IndexBounds(id, bounds, true);
+                entry.bounds = bounds;
+            }
+            entry.Capture();
         }
         indexedScene = &game.scene;
         renderStructureRevision = game.scene.StructureRevision();
-        renderRegion = game.CurrentRegion();
+        renderRegion = currentRegion;
         auto result = dynamicCandidates;
         result.insert(result.end(), oversizedCandidates.begin(), oversizedCandidates.end());
         for (int y = ScreenCell(cy - 432); y <= ScreenCell(cy + 432); ++y)
@@ -560,7 +642,14 @@ public:
         cy = (game.player.x + game.player.y) * 16 - 70;
         Rect(0, 0, 1280, 800, Color(.05f, .08f, .11f));
         const auto candidates = ScreenCandidates(game);
-        const auto actors = VisibleActors(game, &candidates);
+        const auto actors = VisibleActors(
+            game,
+            &candidates,
+            [this](const game::Actor& actor, const game::WorldTransform& world)
+            {
+                auto entry = indexedProps.find(actor.Id());
+                return entry == indexedProps.end() ? Bounds(actor, world) : entry->second.bounds;
+            });
         {
             perf::Scope passBuildProfile(perf::Timer::BuildTerrain);
             pass = render::Pass::Terrain;

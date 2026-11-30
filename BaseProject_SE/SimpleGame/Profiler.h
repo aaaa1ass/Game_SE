@@ -31,9 +31,9 @@
     X(TilesConsidered, "render.tiles_considered")                                                  \
     X(TilesDrawn, "render.tiles_drawn")                                                            \
     X(TerrainChunksBuilt, "presentation.terrain_chunks_built")                                     \
-    X(TerrainEffects, "presentation.terrain_effects_recorded")                                      \
-    X(MeshDraws, "render.mesh_draw_submissions")                                                    \
-    X(MeshUploadBytes, "render.mesh_upload_bytes")                                                  \
+    X(TerrainEffects, "presentation.terrain_effects_recorded")                                     \
+    X(MeshDraws, "render.mesh_draw_submissions")                                                   \
+    X(MeshUploadBytes, "render.mesh_upload_bytes")                                                 \
     X(CollisionSnapshotHits, "collision.snapshot_cache_hits")                                      \
     X(CollisionQueries, "collision.queries")                                                       \
     X(CollisionCandidates, "collision.broadphase_candidates")                                      \
@@ -68,6 +68,9 @@
     X(MonitorBytes, "monitor.json_bytes")                                                          \
     X(MonitorFailures, "monitor.write_failures")                                                   \
     X(ScreenBoundsChecks, "presentation.static_bounds_checks")                                     \
+    X(ScreenStateChecks, "presentation.static_state_checks")                                       \
+    X(ScreenBucketUpdates, "presentation.screen_bucket_updates")                                   \
+    X(ScreenIndexReconciles, "presentation.screen_index_reconciles")                               \
     X(ScreenIndexRebuilds, "presentation.screen_index_rebuilds")                                   \
     X(ScreenCandidates, "presentation.screen_candidates")                                          \
     X(DistantActorsSkipped, "update.distant_actors_skipped")                                       \
@@ -77,6 +80,8 @@
     X(PopulationActors, "world.population_actors")                                                 \
     X(RespawnCandidates, "gameplay.respawn_candidates")                                            \
     X(EnemyRespawns, "gameplay.enemy_respawns")                                                    \
+    X(EnemyReturnUpdates, "gameplay.enemy_return_updates")                                         \
+    X(EnemyReturnPoints, "gameplay.enemy_return_points_recorded")                                  \
     X(DeltaClamps, "loop.delta_time_clamps")
 
 #define GAME_PERF_TIMERS(X)                                                                        \
@@ -87,7 +92,7 @@
     X(ModelDefinition, "presentation.model_definition_cpu")                                        \
     X(BuildTerrain, "presentation.terrain_build_cpu")                                              \
     X(BuildTerrainChunk, "presentation.terrain_chunk_build_cpu")                                   \
-    X(BuildTerrainEffects, "presentation.terrain_effects_build_cpu")                                \
+    X(BuildTerrainEffects, "presentation.terrain_effects_build_cpu")                               \
     X(BuildShadows, "presentation.shadows_build_cpu")                                              \
     X(BuildObjects, "presentation.objects_build_cpu")                                              \
     X(BuildWeather, "presentation.weather_build_cpu")                                              \
@@ -95,6 +100,7 @@
     X(BuildText, "presentation.floating_text_build_cpu")                                           \
     X(Startup, "startup.total")                                                                    \
     X(ScreenIndex, "presentation.screen_index_cpu")                                                \
+    X(ScreenBoundsUpdate, "presentation.static_bounds_update_cpu")                                 \
     X(RegionActivation, "world.region_activation_cpu")                                             \
     X(Population, "world.population_cpu")                                                          \
     X(EnemyRespawn, "gameplay.enemy_respawn_cpu")                                                  \

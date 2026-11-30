@@ -77,6 +77,27 @@ public:
         return Kind(RegionAt(point)) == RegionKind::Safe;
     }
 
+    bool EnemySpawnAllowed(Point point) const
+    {
+        constexpr float boundaryClearance = 5.f;
+        for (int region = 0; region < RegionCount; ++region)
+        {
+            if (Kind(region) != RegionKind::Safe)
+            {
+                continue;
+            }
+            float left = float(region % RegionColumns * RegionSize);
+            float top = float(region / RegionColumns * RegionSize);
+            float dx = (std::max)(0.f, (std::max)(left - point.x, point.x - left - RegionSize));
+            float dy = (std::max)(0.f, (std::max)(top - point.y, point.y - top - RegionSize));
+            if (dx * dx + dy * dy < boundaryClearance * boundaryClearance)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     std::wstring RegionName(int region) const
     {
         if (Kind(region) == RegionKind::Safe)

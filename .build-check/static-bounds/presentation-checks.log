@@ -1,0 +1,55 @@
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.10 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.04 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.02 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.03 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.02 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] performance_summary scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.02 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+[PERF] session_end scene=startup paused=0 actors=0 seed=0 FPS=0.00 frame=0.00ms p95=0.00ms max=0.00ms
+  CPU ms/call: display=0.00 update=0.00 build=0.00 render=0.00 swap=0.00 collision=0.00 enemies=0.00
+  GPU: no samples (supported=0)
+Presentation boundary checks passed
