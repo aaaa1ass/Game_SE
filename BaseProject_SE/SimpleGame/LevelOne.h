@@ -18,6 +18,561 @@ class LevelOne : public Game
     std::mt19937 populationRandom;
     std::array<std::vector<Point>, LevelMap::RegionCount> regionFloors;
 
+    struct CombatTarget
+    {
+        game::ActorId id;
+        Point position;
+        Person* npc;
+    };
+
+    struct TargetNavigation
+    {
+        std::array<int, LevelMap::CellCount> distances;
+        int cell = -1;
+        std::uint64_t revision = 0;
+        double refreshAt = 0;
+    };
+
+    std::map<game::ActorId, TargetNavigation> targetNavigation;
+
+    void BeginNpcReturn(Person& npc)
+    {
+        if (!npc.returningHome && npc.LowHealth())
+        {
+            npc.returningHome = true;
+            npc.moving = false;
+            npc.huntTarget = game::NoActor;
+            npc.huntPath.clear();
+            npc.huntPathIndex = 0;
+            npc.huntReplan = 0;
+            indexedStructureRevision = 0;
+            perf::Count(perf::Counter::NpcRetreats);
+        }
+    }
+
+    void UpdatePatientState(Person& npc)
+    {
+        bool waiting = !npc.isDoctor && npc.health > 0 && npc.health < npc.MaxHealth()
+                       && map.Safe({npc.x, npc.y});
+        if (npc.awaitingTreatment != waiting)
+        {
+            npc.awaitingTreatment = waiting;
+            indexedStructureRevision = 0;
+        }
+    }
+
+    Person* DoctorPatient(const Person& doctor)
+    {
+        auto* actor = scene.Find(doctor.patientId);
+        auto* data = actor ? actor->GetComponent<ActorData<Person>>() : nullptr;
+        if (!data || !scene.IsActive(doctor.patientId) || !data->value.awaitingTreatment
+            || data->value.health <= 0 || data->value.health >= data->value.MaxHealth()
+            || map.RegionAt({data->value.x, data->value.y}) != map.RegionAt(doctor.home))
+        {
+            return nullptr;
+        }
+        return &data->value;
+    }
+
+    void SelectDoctorPatient(Person& doctor)
+    {
+        if (DoctorPatient(doctor))
+        {
+            return;
+        }
+        game::ActorId selected = game::NoActor;
+        float best = 1e20f;
+        for (auto person = people.begin(); person != people.end(); ++person)
+        {
+            perf::Count(perf::Counter::DoctorPatientCandidates);
+            const auto& patient = *person;
+            if (!patient.awaitingTreatment || patient.health <= 0
+                || patient.health >= patient.MaxHealth()
+                || map.RegionAt({patient.x, patient.y}) != map.RegionAt(doctor.home))
+            {
+                continue;
+            }
+            float dx = patient.x - doctor.x;
+            float dy = patient.y - doctor.y;
+            float distance = dx * dx + dy * dy;
+            if (distance < best)
+            {
+                best = distance;
+                selected = person.Id();
+            }
+        }
+        if (doctor.patientId != selected)
+        {
+            doctor.patientId = selected;
+            doctor.huntPath.clear();
+            doctor.huntPathIndex = 0;
+            doctor.huntReplan = 0;
+            doctor.healRemainder = 0;
+            doctor.treatmentTime = 0;
+        }
+    }
+
+    bool EnemyRouteClear(Point start, Point end) const
+    {
+        if (!map.ClearLine(start, end, .22f))
+        {
+            return false;
+        }
+        float dx = end.x - start.x;
+        float dy = end.y - start.y;
+        int steps = int(std::sqrt(dx * dx + dy * dy) / .25f) + 1;
+        for (int i = 0; i <= steps; ++i)
+        {
+            perf::Count(perf::Counter::LineSamples);
+            float t = float(i) / steps;
+            if (map.Safe({start.x + dx * t, start.y + dy * t}))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    const std::array<int, LevelMap::CellCount>& TargetDistances(const CombatTarget& target)
+    {
+        if (target.id == playerId)
+        {
+            return navigation;
+        }
+        perf::Scope profile(perf::Timer::EnemyTargetNavigation);
+        auto& cached = targetNavigation[target.id];
+        int cell = int(target.position.y) * LevelMap::Width + int(target.position.x);
+        auto revision = collisions.Revision();
+        if (cached.cell != cell || cached.revision != revision || elapsed >= cached.refreshAt)
+        {
+            cached.distances = map.Distances(target.position, true);
+            cached.cell = cell;
+            cached.revision = revision;
+            cached.refreshAt = double(elapsed) + .25;
+            perf::Count(perf::Counter::EnemyTargetNavRebuilds);
+        }
+        else
+        {
+            perf::Count(perf::Counter::EnemyTargetNavHits);
+        }
+        return cached.distances;
+    }
+
+    std::vector<CombatTarget> EnemyTargets(float dt)
+    {
+        perf::Scope profile(perf::Timer::EnemyTargeting);
+        std::vector<CombatTarget> targets;
+        if (health > 0 && !map.Safe(player))
+        {
+            targets.push_back({playerId, player, nullptr});
+        }
+        for (auto person = people.begin(); person != people.end(); ++person)
+        {
+            auto& npc = *person;
+            npc.hurtFlash = (std::max)(0.f, npc.hurtFlash - dt);
+            if (npc.health > 0 && !map.Safe({npc.x, npc.y}))
+            {
+                targets.push_back({person.Id(), {npc.x, npc.y}, &npc});
+            }
+        }
+        return targets;
+    }
+
+    const CombatTarget* NearestEnemyTarget(const Enemy& enemy,
+                                           const std::vector<CombatTarget>& targets) const
+    {
+        perf::Scope profile(perf::Timer::EnemyTargeting);
+        const CombatTarget* nearest = nullptr;
+        float best = EnemyChaseRadius * EnemyChaseRadius;
+        for (const auto& target : targets)
+        {
+            perf::Count(perf::Counter::EnemyTargetCandidates);
+            if (target.npc && target.npc->health <= 0)
+            {
+                continue;
+            }
+            float dx = target.position.x - enemy.position.x;
+            float dy = target.position.y - enemy.position.y;
+            float distance = dx * dx + dy * dy;
+            if (distance <= best)
+            {
+                best = distance;
+                nearest = &target;
+            }
+        }
+        return nearest;
+    }
+
+    void DamageEnemyTarget(const Enemy& enemy, const CombatTarget& target)
+    {
+        int defense = target.npc ? target.npc->Defense() : Defense();
+        int damage = (std::max)(1, enemy.AttackPower() - defense);
+        if (target.npc)
+        {
+            auto& npc = *target.npc;
+            npc.health = (std::max)(0, npc.health - damage);
+            npc.hurtFlash = .25f;
+            if (npc.health == 0)
+            {
+                npc.moving = false;
+                npc.huntTarget = game::NoActor;
+                npc.huntPath.clear();
+            }
+            BeginNpcReturn(npc);
+            perf::Count(perf::Counter::NpcDamageHits);
+        }
+        else
+        {
+            health = (std::max)(0, health - damage);
+            hurtFlash = .25f;
+            if (health == 0)
+            {
+                outcome = 1;
+            }
+        }
+        numbers.push_back({target.position, L"-" + std::to_wstring(damage), .8f, false});
+    }
+
+    void PlanNpcHunt(Person& npc)
+    {
+        perf::Scope profile(perf::Timer::NpcNavigation);
+        perf::Count(perf::Counter::NpcPathPlans);
+        npc.huntPath.clear();
+        npc.huntPathIndex = 0;
+        npc.huntTarget = game::NoActor;
+        npc.huntReplan = 1.f;
+        Point origin{npc.x, npc.y};
+        Point destination = npc.home;
+        float best = 1e20f;
+        int homeRegion = map.RegionAt(npc.home);
+        if (npc.isDoctor && !npc.returningHome)
+        {
+            auto* patient = DoctorPatient(npc);
+            if (!patient)
+            {
+                return;
+            }
+            destination = {patient->x, patient->y};
+        }
+        else if (!npc.returningHome)
+        {
+            for (auto enemy = enemies.begin(); enemy != enemies.end(); ++enemy)
+            {
+                perf::Count(perf::Counter::NpcTargetCandidates);
+                if (enemy->health <= 0
+                    || !map.InProcessingRange(map.RegionAt(enemy->position), homeRegion))
+                {
+                    continue;
+                }
+                float dx = enemy->position.x - origin.x;
+                float dy = enemy->position.y - origin.y;
+                float distance = dx * dx + dy * dy;
+                if (distance < best)
+                {
+                    best = distance;
+                    npc.huntTarget = enemy.Id();
+                    destination = enemy->position;
+                }
+            }
+        }
+        if ((!npc.returningHome && !npc.isDoctor && npc.huntTarget == game::NoActor)
+            || !map.Walkable(origin.x, origin.y))
+        {
+            return;
+        }
+        const int start = int(origin.y) * LevelMap::Width + int(origin.x);
+        const int goal = int(destination.y) * LevelMap::Width + int(destination.x);
+        auto heuristic = [&](int cell)
+        {
+            return std::abs(cell % LevelMap::Width - goal % LevelMap::Width)
+                   + std::abs(cell / LevelMap::Width - goal / LevelMap::Width);
+        };
+        std::vector<int> costs(LevelMap::CellCount, -1);
+        std::vector<int> parents(LevelMap::CellCount, -1);
+        using Entry = std::pair<int, int>;
+        std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> pending;
+        costs[start] = 0;
+        pending.push({heuristic(start), start});
+        int expanded = 0;
+        bool found = false;
+        while (!pending.empty() && expanded < 4096)
+        {
+            Entry entry = pending.top();
+            pending.pop();
+            int cell = entry.second;
+            if (entry.first != costs[cell] + heuristic(cell))
+            {
+                continue;
+            }
+            ++expanded;
+            perf::Count(perf::Counter::NpcPathCells);
+            if (cell == goal)
+            {
+                found = true;
+                break;
+            }
+            Point center{cell % LevelMap::Width + .5f, cell / LevelMap::Width + .5f};
+            const int directions[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (const auto& direction : directions)
+            {
+                int x = int(center.x) + direction[0];
+                int y = int(center.y) + direction[1];
+                if (x <= 0 || y <= 0 || x >= LevelMap::Width - 1 || y >= LevelMap::Height - 1)
+                {
+                    continue;
+                }
+                Point next{x + .5f, y + .5f};
+                int nextCell = y * LevelMap::Width + x;
+                if ((costs[nextCell] >= 0 && costs[nextCell] <= costs[cell] + 1)
+                    || !map.InProcessingRange(map.RegionAt(next), homeRegion)
+                    || (npc.isDoctor && map.RegionAt(next) != homeRegion)
+                    || (!npc.returningHome && !npc.isDoctor
+                        && !map.InProcessingRange(map.RegionAt(next), CurrentRegion()))
+                    || !map.ClearLine(center, next, .22f))
+                {
+                    continue;
+                }
+                costs[nextCell] = costs[cell] + 1;
+                parents[nextCell] = cell;
+                pending.push({costs[nextCell] + heuristic(nextCell), nextCell});
+            }
+        }
+        if (!found)
+        {
+            npc.huntTarget = game::NoActor;
+            return;
+        }
+        for (int cell = goal; cell != -1; cell = parents[cell])
+        {
+            npc.huntPath.push_back({cell % LevelMap::Width + .5f, cell / LevelMap::Width + .5f});
+        }
+        std::reverse(npc.huntPath.begin(), npc.huntPath.end());
+        if (npc.returningHome)
+        {
+            npc.huntPath.push_back(npc.home);
+        }
+        else if (npc.isDoctor)
+        {
+            npc.huntPath.push_back(destination);
+        }
+        if (npc.huntPath.size() > 1 && map.ClearLine(origin, npc.huntPath[1], .22f))
+        {
+            npc.huntPathIndex = 1;
+        }
+    }
+
+    void UpdateNpcHunters(float dt)
+    {
+        perf::Scope profile(perf::Timer::NpcHunt);
+        for (auto& npc : people)
+        {
+            npc.receivingTreatment = false;
+            npc.treating = false;
+            UpdatePatientState(npc);
+        }
+        Person* nextPlan = nullptr;
+        float mostOverdue = 0;
+        for (auto& npc : people)
+        {
+            BeginNpcReturn(npc);
+            if (npc.isDoctor && npc.health > 0)
+            {
+                SelectDoctorPatient(npc);
+            }
+            if (npc.health <= 0 || (!npc.autonomousHunt && !npc.returningHome && !npc.isDoctor)
+                || (npc.awaitingTreatment && !npc.returningHome)
+                || (npc.returningHome && npc.AtHome()))
+            {
+                continue;
+            }
+            if (npc.isDoctor && !npc.returningHome)
+            {
+                auto* patient = DoctorPatient(npc);
+                if (!patient)
+                {
+                    continue;
+                }
+                float dx = patient->x - npc.x;
+                float dy = patient->y - npc.y;
+                if (dx * dx + dy * dy <= 1.2f * 1.2f
+                    && map.ClearLine({npc.x, npc.y}, {patient->x, patient->y}, .22f))
+                {
+                    continue;
+                }
+            }
+            npc.huntReplan -= dt;
+            if (npc.huntReplan <= mostOverdue)
+            {
+                mostOverdue = npc.huntReplan;
+                nextPlan = &npc;
+            }
+        }
+        for (auto person = people.begin(); person != people.end(); ++person)
+        {
+            auto& npc = *person;
+            if ((!npc.autonomousHunt && !npc.returningHome && !npc.isDoctor) || npc.health <= 0)
+            {
+                continue;
+            }
+            perf::Count(perf::Counter::NpcHuntUpdates);
+            npc.moving = false;
+            if (npc.awaitingTreatment && !npc.returningHome)
+            {
+                npc.huntTarget = game::NoActor;
+                npc.huntPath.clear();
+                continue;
+            }
+            if (npc.returningHome && npc.AtHome())
+            {
+                npc.huntPath.clear();
+                if (!npc.LowHealth() && !npc.awaitingTreatment)
+                {
+                    npc.returningHome = false;
+                    npc.huntReplan = 0;
+                    indexedStructureRevision = 0;
+                }
+                continue;
+            }
+            if (npc.returningHome)
+            {
+                perf::Count(perf::Counter::NpcReturnUpdates);
+            }
+            if (&npc == nextPlan)
+            {
+                PlanNpcHunt(npc);
+            }
+            if (npc.isDoctor && !npc.returningHome)
+            {
+                UpdateDoctor(npc, dt);
+                continue;
+            }
+            auto* target = scene.Find(npc.huntTarget);
+            auto* data = target ? target->GetComponent<ActorData<Enemy>>() : nullptr;
+            if (!npc.returningHome
+                && (!data || !scene.IsActive(npc.huntTarget) || data->value.health <= 0))
+            {
+                npc.huntTarget = game::NoActor;
+                npc.huntPath.clear();
+                continue;
+            }
+            Point origin{npc.x, npc.y};
+            float dx = 0;
+            float dy = 0;
+            if (!npc.returningHome)
+            {
+                dx = data->value.position.x - npc.x;
+                dy = data->value.position.y - npc.y;
+                if (dx * dx + dy * dy <= 1.8f * 1.8f && map.ClearLine(origin, data->value.position))
+                {
+                    float screenX = dx - dy;
+                    float screenY = dx + dy;
+                    npc.direction = std::abs(screenX) > std::abs(screenY) ? (screenX > 0 ? 2 : 1)
+                                                                          : (screenY > 0 ? 0 : 3);
+                    AttackNpc(person.Id(), npc.huntTarget);
+                    continue;
+                }
+            }
+            MoveNpcAlongPath(npc, dt);
+            UpdatePatientState(npc);
+            if (npc.returningHome && npc.AtHome())
+            {
+                npc.x = npc.home.x;
+                npc.y = npc.home.y;
+                npc.moving = false;
+                npc.huntPath.clear();
+                indexedStructureRevision = 0;
+                perf::Count(perf::Counter::NpcReturnsCompleted);
+            }
+        }
+    }
+
+    void MoveNpcAlongPath(Person& npc, float dt)
+    {
+        float dx = 0;
+        float dy = 0;
+        float remaining = 2.4f * dt;
+        while (remaining > 0 && npc.huntPathIndex < npc.huntPath.size())
+        {
+            Point next = npc.huntPath[npc.huntPathIndex];
+            dx = next.x - npc.x;
+            dy = next.y - npc.y;
+            float length = std::sqrt(dx * dx + dy * dy);
+            if (length < .0001f)
+            {
+                ++npc.huntPathIndex;
+                continue;
+            }
+            float step = (std::min)(remaining, length);
+            Point candidate{npc.x + dx * step / length, npc.y + dy * step / length};
+            if (!map.ClearLine({npc.x, npc.y}, candidate, .22f))
+            {
+                npc.huntReplan = 0;
+                npc.huntPath.clear();
+                break;
+            }
+            npc.x = candidate.x;
+            npc.y = candidate.y;
+            npc.moving = true;
+            npc.animation += step * 1.7f;
+            remaining -= step;
+            float screenX = dx - dy;
+            float screenY = dx + dy;
+            npc.direction = std::abs(screenX) > std::abs(screenY) ? (screenX > 0 ? 2 : 1)
+                                                                  : (screenY > 0 ? 0 : 3);
+            if (step == length)
+            {
+                ++npc.huntPathIndex;
+            }
+        }
+    }
+
+    void UpdateDoctor(Person& doctor, float dt)
+    {
+        perf::Scope profile(perf::Timer::Doctor);
+        perf::Count(perf::Counter::DoctorUpdates);
+        auto* patient = DoctorPatient(doctor);
+        if (!patient)
+        {
+            doctor.huntPath.clear();
+            doctor.healRemainder = 0;
+            return;
+        }
+        float dx = patient->x - doctor.x;
+        float dy = patient->y - doctor.y;
+        if (dx * dx + dy * dy > 1.2f * 1.2f
+            || !map.ClearLine({doctor.x, doctor.y}, {patient->x, patient->y}, .22f))
+        {
+            MoveNpcAlongPath(doctor, dt);
+            return;
+        }
+        doctor.treating = true;
+        doctor.treatmentTime += dt;
+        patient->receivingTreatment = true;
+        float screenX = dx - dy;
+        float screenY = dx + dy;
+        doctor.direction =
+            std::abs(screenX) > std::abs(screenY) ? (screenX > 0 ? 2 : 1) : (screenY > 0 ? 0 : 3);
+        if (!patient->moving)
+        {
+            patient->direction = std::abs(screenX) > std::abs(screenY) ? (screenX > 0 ? 1 : 2)
+                                                                       : (screenY > 0 ? 3 : 0);
+        }
+        doctor.healRemainder += patient->MaxHealth() * .1 * double(dt);
+        int amount = (std::min)(patient->MaxHealth() - patient->health,
+                                int(std::floor(doctor.healRemainder + 1e-6)));
+        patient->health += amount;
+        doctor.healRemainder = (std::max)(0.0, doctor.healRemainder - amount);
+        perf::Count(perf::Counter::DoctorHealingUpdates);
+        perf::Count(perf::Counter::DoctorHealthRestored, amount);
+        if (patient->health == patient->MaxHealth())
+        {
+            UpdatePatientState(*patient);
+            doctor.healRemainder = 0;
+            doctor.patientId = game::NoActor;
+            doctor.huntPath.clear();
+        }
+    }
+
     static void RecordEnemyStep(Enemy& enemy, Point destination)
     {
         if (destination.x == enemy.position.x && destination.y == enemy.position.y)
@@ -56,6 +611,8 @@ class LevelOne : public Game
         enemy.returnPath.clear();
         enemy.returning = false;
         enemy.level = (std::min)(maxEnemyLevel, 1 + int(distance / distancePerLevel));
+        enemy.npcCombat = false;
+        enemy.targetId = game::NoActor;
         enemy.maxHealth = Enemy::BaseHealth + Enemy::BaseHealth * (enemy.level - 1) / 4;
         enemy.health = enemy.maxHealth;
     }
@@ -301,6 +858,69 @@ class LevelOne : public Game
     }
 
 public:
+    // Shared melee command for explicit callers and NPC AI.
+    bool AttackNpc(game::ActorId npcId, game::ActorId enemyId)
+    {
+        perf::Scope profile(perf::Timer::NpcAttack);
+        perf::Count(perf::Counter::NpcAttackRequests);
+        if (paused || journal || outcome || !PlayerActive())
+        {
+            return false;
+        }
+        SyncRegion();
+        auto* npcActor = scene.Find(npcId);
+        auto* enemyActor = scene.Find(enemyId);
+        if (!npcActor || !enemyActor || !scene.IsActive(npcId) || !scene.IsActive(enemyId))
+        {
+            return false;
+        }
+        auto* npcData = npcActor->GetComponent<ActorData<Person>>();
+        auto* enemyData = enemyActor->GetComponent<ActorData<Enemy>>();
+        if (!npcData || !enemyData)
+        {
+            return false;
+        }
+        auto& npc = npcData->value;
+        auto& enemy = enemyData->value;
+        if (npc.health <= 0 || npc.isDoctor || npc.awaitingTreatment || npc.LowHealth()
+            || npc.returningHome || enemy.health <= 0 || elapsed < npc.nextAttackTime)
+        {
+            return false;
+        }
+        Point origin{npc.x, npc.y};
+        float dx = enemy.position.x - origin.x;
+        float dy = enemy.position.y - origin.y;
+        if (dx * dx + dy * dy > 1.8f * 1.8f || !map.ClearLine(origin, enemy.position))
+        {
+            return false;
+        }
+        npc.nextAttackTime = double(elapsed) + .48;
+        perf::Count(perf::Counter::NpcAttackHits);
+        int damage = npc.AttackPower();
+        enemy.health = (std::max)(0, enemy.health - damage);
+        enemy.npcCombat = true;
+        enemy.flash = .20f;
+        numbers.push_back({enemy.position, std::to_wstring(damage), .8f, false});
+        if (enemy.health == 0)
+        {
+            ++npc.kills;
+            enemy.windup = 0;
+            enemy.respawn = 1;
+            enemy.returning = false;
+            enemy.returnPath.clear();
+            int reward = enemy.boss ? 250 : 25;
+            npc.AddExperience(reward);
+            BeginNpcReturn(npc);
+            numbers.push_back({origin, L"경험치 +" + std::to_wstring(reward), 1.2f, true});
+            Point cell{std::floor(enemy.position.x) + .5f, std::floor(enemy.position.y) + .5f};
+            if (drops.size() < 80)
+            {
+                drops.push_back({cell, npc.kills % 3 == 0 ? 1 : 0});
+            }
+        }
+        return true;
+    }
+
     static constexpr int CircularAttackUnlockLevel = 2;
     static constexpr float CircularAttackRadius = 2.5f;
     static constexpr float CircularAttackVisualDuration = .35f;
@@ -322,8 +942,28 @@ public:
             return;
         }
         perf::Scope profile(perf::Timer::RegionActivation);
+        if (processingRegion != region)
+        {
+            targetNavigation.clear();
+        }
         regionActors.clear();
         regionCollisionActors.clear();
+        std::vector<int> returningRegions;
+        for (auto id : hierarchy)
+        {
+            const auto* data = scene.Find(id)->GetComponent<ActorData<Person>>();
+            if (data && data->value.health > 0
+                && ((data->value.returningHome && !data->value.AtHome())
+                    || data->value.awaitingTreatment))
+            {
+                int homeRegion = map.RegionAt(data->value.home);
+                if (std::find(returningRegions.begin(), returningRegions.end(), homeRegion)
+                    == returningRegions.end())
+                {
+                    returningRegions.push_back(homeRegion);
+                }
+            }
+        }
         for (auto id : hierarchy)
         {
             auto* actor = scene.Find(id);
@@ -336,8 +976,28 @@ public:
             const auto* enemyData = actor->GetComponent<ActorData<Enemy>>();
             bool displacedEnemy =
                 enemyData && enemyData->value.health > 0 && !enemyData->value.returnPath.empty();
-            actor->processingEnabled =
-                global || displacedEnemy || map.InProcessingRange(map.RegionAt({p.x, p.y}), region);
+            const auto* personData = actor->GetComponent<ActorData<Person>>();
+            bool returningPerson =
+                personData && personData->value.health > 0
+                && ((personData->value.returningHome && !personData->value.AtHome())
+                    || personData->value.awaitingTreatment);
+            bool activeDoctor = personData && personData->value.isDoctor
+                                && std::find(returningRegions.begin(),
+                                             returningRegions.end(),
+                                             map.RegionAt(personData->value.home))
+                                       != returningRegions.end();
+            bool returnCollision =
+                actor->GetComponent<ActorData<Prop>>()
+                && std::any_of(returningRegions.begin(),
+                               returningRegions.end(),
+                               [&](int homeRegion)
+                               {
+                                   return map.InProcessingRange(map.RegionAt({p.x, p.y}),
+                                                                homeRegion);
+                               });
+            actor->processingEnabled = global || displacedEnemy || returningPerson || activeDoctor
+                                       || returnCollision
+                                       || map.InProcessingRange(map.RegionAt({p.x, p.y}), region);
             if (actor->processingEnabled)
             {
                 regionActors.push_back(id);
@@ -410,6 +1070,7 @@ public:
 
     void Start()
     {
+        targetNavigation.clear();
         processingRegion = -1;
         indexedStructureRevision = 0;
         regionActors.clear();
@@ -504,8 +1165,12 @@ public:
                     }
                     if (map.Kind(region) == LevelMap::RegionKind::Safe)
                     {
-                        people.push_back(
-                            {p.x, p.y, int(populationRandom() % 3), names[nameIndex++]});
+                        Person npc{p.x, p.y, int(populationRandom() % 3), names[nameIndex++]};
+                        npc.autonomousHunt = count < 5;
+                        npc.isDoctor = count == 5;
+                        npc.direction = count % 4;
+                        npc.huntReplan = count * .05f;
+                        people.push_back(npc);
                     }
                     else
                     {
@@ -682,11 +1347,12 @@ public:
         navigationTimer -= dt;
         if (navigationTimer <= 0)
         {
-            navigation = map.Distances(player);
+            navigation = map.Distances(player, true);
             navigationTimer = .25f;
         }
         {
             perf::Scope enemyProfile(perf::Timer::Enemies);
+            const auto targets = EnemyTargets(dt);
             const bool playerSafe = map.Safe(player);
             const bool enteredSafe = playerSafe && !playerWasSafe;
             playerWasSafe = playerSafe;
@@ -697,27 +1363,31 @@ public:
                     enemy.health = enemy.maxHealth;
                     enemy.flash = 0;
                 }
-                if (playerSafe)
+                const CombatTarget* target = NearestEnemyTarget(enemy, targets);
+                game::ActorId targetId = target ? target->id : game::NoActor;
+                if (enemy.targetId != targetId)
                 {
                     enemy.windup = 0;
+                    enemy.waypoint = enemy.position;
+                    enemy.targetId = targetId;
                 }
-                if (playerSafe && enemy.health > 0 && !enemy.returnPath.empty())
+                if (!target && enemy.health > 0 && !enemy.returnPath.empty())
                 {
                     enemy.returning = true;
                 }
-                float distance = Distance(enemy.position);
-                if (enemy.returning && !playerSafe && distance <= EnemyChaseRadius)
+                float distance = target ? std::hypot(float(target->position.x - enemy.position.x),
+                                                     float(target->position.y - enemy.position.y))
+                                        : Distance(enemy.position);
+                if (enemy.returning && target)
                 {
                     enemy.returning = false;
                     enemy.waypoint = enemy.position;
                 }
-                if (distance > SimulationRadius && !enemy.returning)
+                if (!target && distance > SimulationRadius && !enemy.returning && !enemy.npcCombat)
                 {
                     perf::Count(perf::Counter::DistantActorsSkipped);
                     continue;
                 }
-                perf::Count(perf::Counter::NearbyActorsUpdated);
-                enemy.moving = false;
                 enemy.flash = (std::max)(0.f, enemy.flash - dt);
                 if (enemy.health <= 0)
                 {
@@ -728,6 +1398,8 @@ public:
                     }
                     continue;
                 }
+                perf::Count(perf::Counter::NearbyActorsUpdated);
+                enemy.moving = false;
                 enemy.cooldown = (std::max)(0.f, enemy.cooldown - dt);
                 if (enemy.windup > 0)
                 {
@@ -735,28 +1407,25 @@ public:
                     if (enemy.windup <= 0)
                     {
                         enemy.cooldown = 1.1f;
-                        if (!map.Safe(player) && distance < 1.45f
-                            && map.ClearLine(enemy.position, player))
+                        if (target && distance < 1.45f
+                            && map.ClearLine(enemy.position, target->position))
                         {
-                            int damage = (std::max)(1, enemy.AttackPower() - Defense());
-                            health = (std::max)(0, health - damage);
-                            hurtFlash = .25f;
-                            numbers.push_back({player, L"-" + std::to_wstring(damage), .8f, false});
-                            if (health == 0)
+                            DamageEnemyTarget(enemy, *target);
+                            if (outcome)
                             {
-                                outcome = 1;
                                 break;
                             }
                         }
                     }
                     continue;
                 }
-                if (playerSafe && !enemy.returning)
+                if (!target && !enemy.returning)
                 {
                     enemy.windup = 0;
                     continue;
                 }
-                if (!enemy.returning && distance < 1.2f && map.ClearLine(enemy.position, player))
+                if (!enemy.returning && target && distance < 1.2f
+                    && map.ClearLine(enemy.position, target->position))
                 {
                     if (enemy.cooldown <= 0)
                     {
@@ -768,7 +1437,7 @@ public:
                 {
                     continue;
                 }
-                Point next = player;
+                Point next = target ? target->position : enemy.home;
                 if (enemy.returning)
                 {
                     perf::Count(perf::Counter::EnemyReturnUpdates);
@@ -813,14 +1482,15 @@ public:
                     }
                     continue;
                 }
-                else if (!map.ClearLine(enemy.position, player, .22f))
+                else if (target && !EnemyRouteClear(enemy.position, target->position))
                 {
+                    const auto& targetDistances = TargetDistances(*target);
                     int x = int(enemy.position.x), y = int(enemy.position.y);
                     if (x < 0 || y < 0 || x >= LevelMap::Width || y >= LevelMap::Height)
                     {
                         continue;
                     }
-                    int best = navigation[y * LevelMap::Width + x];
+                    int best = targetDistances[y * LevelMap::Width + x];
                     Point center{x + .5f, y + .5f};
                     const int directions[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
                     // Reach the current center before turning, preventing diagonal corner cutting.
@@ -840,7 +1510,7 @@ public:
                                 {
                                     continue;
                                 }
-                                int cost = navigation[ny * LevelMap::Width + nx];
+                                int cost = targetDistances[ny * LevelMap::Width + nx];
                                 if (cost >= 0 && (best < 0 || cost < best))
                                 {
                                     best = cost;
@@ -896,6 +1566,7 @@ public:
             }
         }
         {
+            UpdateNpcHunters(dt);
             perf::Scope animalProfile(perf::Timer::Animals);
             for (auto& animal : animals)
             {

@@ -95,16 +95,14 @@ class LevelPresentation : public CityPresentation
         const float top = float(originY);
         const float right = left + LevelMap::RegionSize;
         const float bottom = top + LevelMap::RegionSize;
-        const std::array<render::Point, 4> outer{
-            TerrainPoint(left, top),
-            TerrainPoint(right, top),
-            TerrainPoint(right, bottom),
-            TerrainPoint(left, bottom)};
-        const std::array<render::Point, 4> inner{
-            TerrainPoint(left + width, top + width),
-            TerrainPoint(right - width, top + width),
-            TerrainPoint(right - width, bottom - width),
-            TerrainPoint(left + width, bottom - width)};
+        const std::array<render::Point, 4> outer{TerrainPoint(left, top),
+                                                 TerrainPoint(right, top),
+                                                 TerrainPoint(right, bottom),
+                                                 TerrainPoint(left, bottom)};
+        const std::array<render::Point, 4> inner{TerrainPoint(left + width, top + width),
+                                                 TerrainPoint(right - width, top + width),
+                                                 TerrainPoint(right - width, bottom - width),
+                                                 TerrainPoint(left + width, bottom - width)};
         for (size_t side = 0; side < outer.size(); ++side)
         {
             const size_t next = (side + 1) % outer.size();
@@ -865,13 +863,44 @@ public:
                 }
                 if (const auto* person = actor.GetComponent<ActorData<Person>>())
                 {
+                    BeginActor(game.scene, id);
+                    const auto& npc = person->value;
+                    Point p = Project(npc.x, npc.y, 100);
                     if (!person->value.name.empty())
                     {
-                        BeginActor(game.scene, id);
-                        Point p = Project(person->value.x, person->value.y, 100);
-                        Text(p.x - 24, p.y, person->value.name, Color(.85f, .91f, .88f));
-                        EndActor();
+                        Text(p.x - 24,
+                             p.y,
+                             (npc.isDoctor ? L"[의사] " : L"") + npc.name,
+                             npc.isDoctor ? Color(.55f, .95f, .75f) : Color(.85f, .91f, .88f));
                     }
+                    Bar(p.x - 22,
+                        p.y + 16,
+                        44,
+                        float(npc.health) / npc.MaxHealth(),
+                        Color(.32f, .78f, .48f));
+                    Text(p.x - 24,
+                         p.y + 32,
+                         npc.health > 0 ? std::to_wstring(npc.health) + L" / "
+                                              + std::to_wstring(npc.MaxHealth())
+                                        : L"전투 불능",
+                         Color(.85f, .91f, .88f));
+                    if (npc.treating)
+                    {
+                        Text(p.x - 20, p.y - 18, L"치료 중", Color(.55f, 1.f, .72f));
+                    }
+                    if (npc.receivingTreatment)
+                    {
+                        for (int i = 0; i < 3; ++i)
+                        {
+                            float phase = std::fmod(time * 1.2f + i / 3.f, 1.f);
+                            Point effect = Project(npc.x, npc.y, 35 + phase * 60);
+                            float x = effect.x + (i - 1) * 12;
+                            Color green(.35f, 1.f, .60f, 1 - phase);
+                            Rect(x - 5, effect.y - 1.5f, 10, 3, green);
+                            Rect(x - 1.5f, effect.y - 5, 3, 10, green);
+                        }
+                    }
+                    EndActor();
                     continue;
                 }
                 const auto* data = actor.GetComponent<ActorData<FloatingNumber>>();

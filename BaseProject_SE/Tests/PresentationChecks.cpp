@@ -285,6 +285,51 @@ int main()
                     && updated->corners[0].y == effect->corners[0].y,
                 "Ripple did not animate in place");
 
+        level.people.push_back({level.player.x + 1, level.player.y, 0, L"체력 표시 검사"});
+        level.people.front().health = 37;
+        level.SyncRegion();
+        const auto npcHealthFrame = presentation.Build(level);
+        Require(HasText(npcHealthFrame, L"37 / 100"), "NPC health text missing from overlay");
+        Require(level.people.front().health == 37, "NPC presentation changed gameplay health");
+        level.people.front().health = 0;
+        Require(HasText(presentation.Build(level), L"전투 불능"),
+                "Defeated NPC status missing from overlay");
+        Require(HasText(npcHealthFrame, L"37 / 100"), "NPC health frame borrowed mutable state");
+
+        auto& medical = level.people.front();
+        medical.health = 37;
+        medical.isDoctor = true;
+        medical.treating = true;
+        medical.receivingTreatment = true;
+        medical.treatmentTime = .25f;
+        const auto medicalFrame = presentation.Build(level);
+        Require(HasText(medicalFrame, L"[의사]") && HasText(medicalFrame, L"치료 중"),
+                "Doctor treatment label missing from presentation");
+        Require(bool(FindModel(medicalFrame, "city_resource_v1_humanoid_brown_bandage")),
+                "Doctor did not use the authored bandaging animation");
+        medical.treatmentTime = .75f;
+        level.worldTime += .25f;
+        const auto animatedMedicalFrame = presentation.Build(level);
+        bool changedEffect = false;
+        for (size_t i = 0;
+             i < medicalFrame.overlay.size() && i < animatedMedicalFrame.overlay.size();
+             ++i)
+        {
+            const auto& before = medicalFrame.overlay[i];
+            const auto& after = animatedMedicalFrame.overlay[i];
+            if (before.primitive == render::Primitive::Text || after.primitive != before.primitive)
+            {
+                continue;
+            }
+            changedEffect = changedEffect || before.corners[0].y != after.corners[0].y;
+        }
+        Require(changedEffect, "Treatment particles did not animate");
+        Require(medical.health == 37, "Treatment rendering changed patient health");
+        medical.isDoctor = false;
+        medical.treating = false;
+        Require(bool(FindModel(presentation.Build(level), "city_resource_v1_humanoid_brown_sit")),
+                "Patient did not use the authored sitting animation");
+
         level.map.Generate(level.map.seed);
         const auto& regenerated = presentation.Build(level);
         const auto replacement =

@@ -93,6 +93,103 @@ struct Person
     Coordinate x, y;
     int kind;
     std::wstring name;
+    int characterLevel = 1;
+    int experience = 0;
+    int totalExperience = 0;
+    int strength = 0, vitality = 0, guard = 0;
+    int unspentPoints = 0;
+    int health = 100;
+    float hurtFlash = 0;
+    int kills = 0;
+    double nextAttackTime = 0;
+    bool autonomousHunt = false;
+    bool moving = false;
+    int direction = 0;
+    float animation = 0;
+    float huntReplan = 0;
+    game::ActorId huntTarget = game::NoActor;
+    std::vector<Point> huntPath;
+    size_t huntPathIndex = 0;
+    Point home{};
+    bool returningHome = false;
+    bool isDoctor = false;
+    bool awaitingTreatment = false;
+    bool receivingTreatment = false;
+    bool treating = false;
+    game::ActorId patientId = game::NoActor;
+    double healRemainder = 0;
+    float treatmentTime = 0;
+
+    bool LowHealth() const
+    {
+        return health > 0 && std::int64_t(health) * 4 < MaxHealth();
+    }
+
+    bool AtHome() const
+    {
+        float dx = x - home.x;
+        float dy = y - home.y;
+        return dx * dx + dy * dy < .000001f;
+    }
+
+    int NextExperience() const
+    {
+        return characterLevel * 50;
+    }
+
+    int MaxHealth() const
+    {
+        return 100 + (characterLevel - 1) * 12 + vitality * 15;
+    }
+
+    int AttackPower() const
+    {
+        return 14 + (characterLevel - 1) * 2 + strength * 3;
+    }
+
+    int Defense() const
+    {
+        return 2 + guard;
+    }
+
+    void AddExperience(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+        totalExperience += amount;
+        experience += amount;
+        while (experience >= NextExperience())
+        {
+            experience -= NextExperience();
+            ++characterLevel;
+            unspentPoints += 2;
+        }
+    }
+
+    bool Allocate(int stat)
+    {
+        if (unspentPoints <= 0 || stat < 0 || stat > 2)
+        {
+            return false;
+        }
+        if (stat == 0)
+        {
+            ++strength;
+        }
+        else if (stat == 1)
+        {
+            ++vitality;
+            health += 15;
+        }
+        else
+        {
+            ++guard;
+        }
+        --unspentPoints;
+        return true;
+    }
 };
 
 struct Animal
@@ -125,6 +222,8 @@ struct Enemy
     int direction = 0;
     bool moving = false;
     int level = 1;
+    bool npcCombat = false;
+    game::ActorId targetId = game::NoActor;
 
     int AttackPower() const
     {
@@ -236,6 +335,7 @@ inline void BindPosition(Prop& p, game::Actor& actor)
 
 inline void BindPosition(Person& p, game::Actor& actor)
 {
+    p.home = {p.x, p.y};
     p.x.Bind(actor, 0);
     p.y.Bind(actor, 1);
     actor.GetComponent<WorldVisual>()->modelKey = "human_atlas";

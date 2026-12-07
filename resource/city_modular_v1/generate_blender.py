@@ -305,7 +305,10 @@ def humanoid():
     alternate(part(ellipsoid('hair_variant_cropped',(0,.015,1.755),(.12,.102,.045),m['hair']),'head','hair'))
     # Unclothed torso is a replacement, not overlapping default clothing.
     alternate(part(box('body_torso_base',(0,0,1.225),(.38,.20,.37),m['skin']),'spine','body'))
-    save('humanoid',rig,animate(rig,'humanoid'))
+    import sys
+    sys.path.insert(0, str(OUT))
+    from add_care_animations import create_care_clips
+    save('humanoid',rig,animate(rig,'humanoid') + create_care_clips(rig))
 
 
 def animal(flying=False):

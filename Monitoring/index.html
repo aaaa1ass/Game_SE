@@ -79,9 +79,6 @@ function render(data) {
             stats.append(stat);
         }
         card.append(stats);
-        card.append(element("p","분위기: " + (town.atmosphere ?? "미구현")));
-        card.append(element("p","성향: " + (town.alignment ?? "미구현")));
-        card.append(element("p","소문: " + (town.rumors === null ? "미구현" : town.rumors.join(" / ") || "없음")));
         card.append(element("p","몹 슬롯: " + town.mob_slots + " · 시드: " + town.map_seed,"muted"));
         $("towns").append(card);
     }

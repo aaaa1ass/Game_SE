@@ -339,7 +339,7 @@ protected:
         }
         for (const auto& style : {"gray", "brown"})
         {
-            for (const auto& clip : {"idle", "walk", "attack"})
+            for (const auto& clip : {"idle", "walk", "attack", "sit", "bandage"})
             {
                 Authored(std::string("humanoid_") + style + "_" + clip, 768, 512);
             }
@@ -377,7 +377,9 @@ protected:
                int direction,
                float phase,
                bool drawMarker = true,
-               float attackPhase = -1)
+               float attackPhase = -1,
+               const char* careClip = nullptr,
+               float careTime = 0)
     {
         Point p = Project(x, y);
         if (kind == 4 && drawMarker)
@@ -389,6 +391,11 @@ protected:
         int index = attackPhase >= 0
                         ? int(attackPhase * 7)
                         : int((phase != 0 ? phase / 6.2831853f : frame.time * .5f) * 8) % 8;
+        if (careClip)
+        {
+            clip = careClip;
+            index = int(careTime * 4) % 8;
+        }
         AnimatedAsset(std::string("humanoid_") + style + "_" + clip, p, direction, index);
     }
 
@@ -727,7 +734,20 @@ protected:
             const auto& p = data->value;
             if (!(p.kind == 1 && game.outcome == 1))
             {
-                Human(p.x, p.y, p.kind, int(actor.Id() % 4), 0);
+                spriteFlash = p.hurtFlash / .25f;
+                Human(p.x,
+                      p.y,
+                      p.kind,
+                      p.autonomousHunt || p.isDoctor || p.receivingTreatment ? p.direction
+                                                                             : int(actor.Id() % 4),
+                      p.health > 0 && p.moving ? p.animation : 0,
+                      true,
+                      -1.f,
+                      p.treating                          ? "bandage"
+                      : p.receivingTreatment && !p.moving ? "sit"
+                                                          : nullptr,
+                      p.treating ? p.treatmentTime : game.worldTime);
+                spriteFlash = 0;
             }
         }
         else if (const auto* data = actor.GetComponent<ActorData<Animal>>())

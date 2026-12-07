@@ -109,7 +109,7 @@ def animate_pack(pack, styles):
     for track in rig.animation_data.nla_tracks:
         track.mute = True
     defaults = active_meshes()
-    clips = ['idle','walk','attack'] if pack == 'humanoid' else ['idle','walk','fly'] if pack == 'flying' else ['idle','walk']
+    clips = (['sit','bandage'] if '--care-only' in sys.argv else ['idle','walk','attack','sit','bandage']) if pack == 'humanoid' else ['idle','walk','fly'] if pack == 'flying' else ['idle','walk']
     for style in styles:
         objects = list(defaults)
         if style == 'brown':
@@ -127,7 +127,7 @@ def animate_pack(pack, styles):
             rig.animation_data.action = action
             if len(action.slots):
                 rig.animation_data.action_slot = action.slots[0]
-            length = {'idle':60,'walk':30,'attack':24,'fly':24}[clip]
+            length = {'idle':60,'walk':30,'attack':24,'fly':24,'sit':61,'bandage':61}[clip]
             atlas = np.zeros((4*128,8*96,4),dtype=np.uint8)
             # Original forward -Y maps to screen-down/left; rotate into 4 screen directions.
             for direction,angle in enumerate((3*math.pi/4,-3*math.pi/4,math.pi/4,-math.pi/4)):
@@ -135,7 +135,7 @@ def animate_pack(pack, styles):
                 for frame in range(8):
                     sample = 1+(length-1)*(frame/(7 if clip=='attack' else 8))
                     bpy.context.scene.frame_set(int(sample),subframe=sample-int(sample))
-                    if pack == 'humanoid':
+                    if pack == 'humanoid' and clip not in ('sit', 'bandage'):
                         # The authored bind pose is an A-pose. Lower shoulders in rig space
                         # before skin evaluation; preserve the sampled walk/attack rotations.
                         for side, sign in [('L', 1), ('R', -1)]:
@@ -204,7 +204,7 @@ def static_assets():
         save('building_'+str(variant),raster(tris,512,512,(256,300)),(256,300),'residential.blend')
 
 
-if '--humanoid-only' in sys.argv:
+if '--humanoid-only' in sys.argv or '--care-only' in sys.argv:
     RECORDS.update(json.loads((OUT/'manifest.json').read_text(encoding='utf-8'))['assets'])
     animate_pack('humanoid',['gray','brown'])
 else:

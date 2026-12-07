@@ -34,6 +34,7 @@ public:
     const CollisionWorld* collisionCache = nullptr;
     mutable std::uint64_t cachedRevision = 0;
     mutable int cachedStart = -1;
+    mutable bool cachedAvoidSafe = false;
     mutable std::array<bool, CellCount> cachedOpen{};
     mutable std::array<int, CellCount> cachedDistances{};
 
@@ -213,14 +214,15 @@ public:
         return true;
     }
 
-    std::array<int, CellCount> Distances(Point start) const
+    std::array<int, CellCount> Distances(Point start, bool avoidSafe = false) const
     {
         perf::Scope profile(perf::Timer::Navigation);
         CollisionWorld::Scope batch(collisionCache);
         auto revision = collisionCache ? collisionCache->Revision() : 0;
         int startCell = int(start.y) * Width + int(start.x);
         if (collisionCache && int(start.x) > 0 && int(start.x) < Width - 1 && int(start.y) > 0
-            && int(start.y) < Height - 1 && cachedRevision == revision && cachedStart == startCell)
+            && int(start.y) < Height - 1 && cachedRevision == revision && cachedStart == startCell
+            && cachedAvoidSafe == avoidSafe)
         {
             perf::Count(perf::Counter::NavCacheHits);
             return cachedDistances;
@@ -267,7 +269,8 @@ public:
                    && (activeRegion < 0
                        || (std::abs(column - int(start.x)) <= 20
                            && std::abs(row - int(start.y)) <= 20))
-                   && open[row * Width + column];
+                   && open[row * Width + column]
+                   && (!avoidSafe || !Safe({column + .5f, row + .5f}));
         };
         std::array<int, CellCount> result;
         result.fill(-1);
@@ -307,6 +310,7 @@ public:
         {
             cachedRevision = revision;
             cachedStart = startCell;
+            cachedAvoidSafe = avoidSafe;
             cachedOpen = open;
             cachedDistances = result;
         }

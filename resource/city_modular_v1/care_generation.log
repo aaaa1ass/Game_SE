@@ -1,0 +1,52 @@
+00:06.484  blend            | Read blend: "C:\Users\C221-15\Documents\GitHub\Game_SE\resource\city_modular_v1\humanoid.blend"
+00:06.812  image.write      | ERROR OpenImageIO write failed: Could not open file "\.thumbnails\large\blender_34200_4fb334be56a72a984c1ce5ad8f235bf3.png.png"
+Info: Saved as "humanoid.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+15:01:32 | INFO: Starting glTF 2.0 export
+15:01:32 | INFO: Extracting primitive: Cube
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cube.002
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Sphere.001
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Sphere.002
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Sphere.003
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Sphere
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cube.005
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cube.006
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone.008
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cube.004
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cube.001
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cube.003
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone.001
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone.005
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone.004
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone.003
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone.007
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone.002
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Extracting primitive: Cone.006
+15:01:32 | INFO: Primitives created: 1
+15:01:32 | INFO: Finished glTF 2.0 export in 0.8109738826751709 s
+
+CARE_CLIPS_COMPLETE
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

@@ -14,6 +14,23 @@
 
 // Fixed metric IDs: hot paths only increment an array, never format strings or write files.
 #define GAME_PERF_COUNTERS(X)                                                                      \
+    X(DoctorUpdates, "gameplay.doctor_updates")                                                    \
+    X(DoctorPatientCandidates, "gameplay.doctor_patient_candidates")                               \
+    X(DoctorHealingUpdates, "gameplay.doctor_healing_updates")                                     \
+    X(DoctorHealthRestored, "gameplay.doctor_health_restored")                                     \
+    X(NpcRetreats, "gameplay.npc_retreats")                                                        \
+    X(NpcReturnUpdates, "gameplay.npc_return_updates")                                             \
+    X(NpcReturnsCompleted, "gameplay.npc_returns_completed")                                       \
+    X(EnemyTargetCandidates, "gameplay.enemy_target_candidates")                                   \
+    X(EnemyTargetNavRebuilds, "navigation.enemy_target_rebuilds")                                  \
+    X(EnemyTargetNavHits, "navigation.enemy_target_cache_hits")                                    \
+    X(NpcDamageHits, "gameplay.npc_damage_hits")                                                   \
+    X(NpcHuntUpdates, "gameplay.npc_hunt_updates")                                                 \
+    X(NpcTargetCandidates, "gameplay.npc_target_candidates")                                       \
+    X(NpcPathPlans, "navigation.npc_path_plans")                                                   \
+    X(NpcPathCells, "navigation.npc_path_cells")                                                   \
+    X(NpcAttackRequests, "gameplay.npc_attack_requests")                                           \
+    X(NpcAttackHits, "gameplay.npc_attack_hits")                                                   \
     X(PresentationCommands, "presentation.commands_recorded")                                      \
     X(Draws, "render.draw_submissions")                                                            \
     X(LogicalDraws, "render.logical_primitives")                                                   \
@@ -111,6 +128,12 @@
     X(EnemyCollision, "collision.enemies")                                                         \
     X(Animals, "update.animals")                                                                   \
     X(Attack, "gameplay.attack")                                                                   \
+    X(NpcAttack, "gameplay.npc_attack_cpu")                                                        \
+    X(NpcHunt, "update.npc_hunt_cpu")                                                              \
+    X(Doctor, "update.doctor_cpu")                                                                 \
+    X(EnemyTargeting, "gameplay.enemy_targeting_cpu")                                              \
+    X(EnemyTargetNavigation, "navigation.enemy_target_cpu")                                        \
+    X(NpcNavigation, "navigation.npc_path_cpu")                                                    \
     X(Pickup, "gameplay.item_pickup")                                                              \
     X(Input, "input.dispatch")                                                                     \
     X(CollisionRefresh, "collision.snapshot_refresh")                                              \

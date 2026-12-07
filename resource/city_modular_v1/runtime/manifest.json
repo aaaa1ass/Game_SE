@@ -6,7 +6,7 @@
     "dwelling_example.blend": "db87e5a72135b3e424954678680a94d96880f39b9ff62b8d84a5fa6fb3d2eeff",
     "environment.blend": "e89daad13b0d4f5062d9504c0c46cdd54f5f444978ed6b5aec77692158084d09",
     "flying.blend": "4f1e250d96166d69a8e36b0dfd8e1ff4a2e7f911a98e2004e541c223415cba31",
-    "humanoid.blend": "eefd0e7e2256acf30de95f589233dcf06e198cd57e6c9acff94cd8dfdf4798a9",
+    "humanoid.blend": "3d4f0af6fddbebd9115ebb0e93f08c53b95f8b544abbfc857fa5cc5fbb6d3343",
     "quadruped.blend": "271067ae1bef958e630ffa677622bf08539268b27e21ed5b2e74f507994042df",
     "residential.blend": "6d5eb90607a1492f8f37cbfecb1a51c9aff6805bfce64c5ffb8e0c75ddfa534b"
   },
@@ -319,6 +319,74 @@
         108
       ],
       "source": "flying.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_gray_sit": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_gray_bandage": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_brown_sit": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
+      "cells": {
+        "columns": 8,
+        "rows": 4,
+        "cell": [
+          96,
+          128
+        ]
+      }
+    },
+    "humanoid_brown_bandage": {
+      "width": 768,
+      "height": 512,
+      "foot": [
+        48,
+        108
+      ],
+      "source": "humanoid.blend",
       "cells": {
         "columns": 8,
         "rows": 4,
