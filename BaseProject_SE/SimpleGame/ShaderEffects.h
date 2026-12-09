@@ -10,6 +10,7 @@ class ShaderEffects
     bool spriteShaderActive = false;
     GLint modeLocation = -1, phaseLocation = -1, flashLocation = -1;
     GLint colorLocation = -1, timeLocation = -1, angleLocation = -1;
+    GLint clothingLocation = -1;
 
 public:
     bool Initialize()
@@ -30,12 +31,19 @@ uniform float flash;
 uniform float time;
 uniform float angle;
 uniform vec4 tint;
+uniform vec4 clothingTint;
 varying vec2 uv;
 void main()
 {
     if (mode == 0)
     {
         vec4 c = texture2D(image, uv);
+        // Gray atlas clothing is neutral/cool; preserve warm skin and hair.
+        vec3 straight = c.rgb / max(c.a, 0.0001);
+        float cloth = step(straight.r * 0.98, straight.b)
+                    * (1.0 - smoothstep(0.48, 0.62, max(straight.r, straight.b)));
+        float shade = clamp(dot(straight, vec3(0.299, 0.587, 0.114)) / 0.28, 0.0, 1.4);
+        c.rgb = mix(c.rgb, clothingTint.rgb * shade * c.a, cloth * clothingTint.a);
         c.rgb = mix(c.rgb, vec3(1.0, 0.72, 0.57) * c.a, clamp(flash, 0.0, 1.0));
         gl_FragColor = c;
         return;
@@ -80,8 +88,12 @@ void main()
             glCompileShader(shaders[i]);
             GLint success = 0;
             glGetShaderiv(shaders[i], GL_COMPILE_STATUS, &success);
-            ShaderDiagnostic(shaders[i], false, success != 0, "level_effect",
-                             i == 0 ? "vertex" : "fragment", sources[i]);
+            ShaderDiagnostic(shaders[i],
+                             false,
+                             success != 0,
+                             "level_effect",
+                             i == 0 ? "vertex" : "fragment",
+                             sources[i]);
             if (!success)
             {
                 char log[2048]{};
@@ -127,6 +139,7 @@ void main()
         phaseLocation = glGetUniformLocation(program, "phase");
         flashLocation = glGetUniformLocation(program, "flash");
         colorLocation = glGetUniformLocation(program, "tint");
+        clothingLocation = glGetUniformLocation(program, "clothingTint");
         timeLocation = glGetUniformLocation(program, "time");
         angleLocation = glGetUniformLocation(program, "angle");
         perf::Count(perf::Counter::ShaderBinds);
@@ -137,9 +150,9 @@ void main()
         return true;
     }
 
-    void BeginSprite(float flash)
+    void BeginSprite(float flash, Color clothingTint)
     {
-        spriteShaderActive = flash > 0;
+        spriteShaderActive = flash > 0 || clothingTint.a > 0;
         if (!spriteShaderActive)
         {
             return;
@@ -149,6 +162,11 @@ void main()
         glUseProgram(program);
         glUniform1i(modeLocation, 0);
         glUniform1f(flashLocation, flash);
+        glUniform4f(clothingLocation,
+                    clothingTint.r,
+                    clothingTint.g,
+                    clothingTint.b,
+                    clothingTint.a);
     }
 
     void End()

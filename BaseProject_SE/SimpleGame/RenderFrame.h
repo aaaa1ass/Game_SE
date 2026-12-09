@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <array>
 #include <cstddef>
 #include <memory>
@@ -76,6 +76,7 @@ struct MeshDefinition
     std::vector<Corner> vertices;
     std::size_t logicalPrimitives = 0;
 };
+
 using Mesh = std::shared_ptr<const MeshDefinition>;
 
 struct DrawCommand
@@ -93,6 +94,7 @@ struct DrawCommand
     bool largeText = false;
     bool premultiplied = false;
     float flash = 0;
+    Color clothingTint{1, 1, 1, 0};
     int effect = 0;
     float phase = 0, time = 0, angle = 0;
 };

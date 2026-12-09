@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "WorldActors.h"
 #include "TownState.h"
 #include <algorithm>
@@ -274,6 +274,42 @@ public:
         }
     }
 
+    void UpdateCharacterRegeneration(float dt, const ActorList<Enemy>* enemies = nullptr)
+    {
+        perf::Scope profile(perf::Timer::Regeneration);
+        // Include inactive regions without activating their simulation or collision.
+        for (auto id : people.StoredIds())
+        {
+            auto* actor = scene.Find(id);
+            if (auto* data = actor->GetComponent<ActorData<Person>>())
+            {
+                auto& npc = data->value;
+                perf::Count(perf::Counter::RegenerationCharacters);
+                perf::Count(
+                    perf::Counter::RegenerationHealthRestored,
+                    RegenerateHealth(npc.health, npc.MaxHealth(), npc.regenerationRemainder, dt));
+            }
+        }
+        if (!enemies)
+        {
+            return;
+        }
+        for (auto id : enemies->StoredIds())
+        {
+            auto* actor = scene.Find(id);
+            if (auto* data = actor->GetComponent<ActorData<Enemy>>())
+            {
+                auto& enemy = data->value;
+                perf::Count(perf::Counter::RegenerationCharacters);
+                perf::Count(perf::Counter::RegenerationHealthRestored,
+                            RegenerateHealth(enemy.health,
+                                             enemy.maxHealth,
+                                             enemy.regenerationRemainder,
+                                             dt));
+            }
+        }
+    }
+
     void Update(float dt)
     {
         moving = false;
@@ -289,6 +325,7 @@ public:
             return;
         }
         elapsed += dt;
+        UpdateCharacterRegeneration(dt);
         perf::Scope playerProfile(perf::Timer::Player);
         float sx = float(keys['d']) - float(keys['a']), sy = float(keys['s']) - float(keys['w']);
         float dx = sx + sy, dy = sy - sx, n = std::sqrt(dx * dx + dy * dy);

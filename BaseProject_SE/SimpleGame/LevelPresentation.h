@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "CityPresentation.h"
 #include "LevelOne.h"
 
@@ -6,6 +6,25 @@ namespace tutorial
 {
 class LevelPresentation : public CityPresentation
 {
+    static Color NpcRegionColor(const LevelMap& map, const Person& npc)
+    {
+        switch (map.RegionAt(npc.home))
+        {
+            case 12:
+                return Color(.32f, .78f, .48f);
+            case 2:
+                return Color(.38f, .64f, .92f);
+            case 10:
+                return Color(.86f, .58f, .30f);
+            case 14:
+                return Color(.72f, .48f, .86f);
+            case 22:
+                return Color(.84f, .38f, .44f);
+            default:
+                return Color(.32f, .78f, .48f);
+        }
+    }
+
     static constexpr int TerrainChunkSize = 8;
     static constexpr int ChunksPerRegion = LevelMap::RegionSize / TerrainChunkSize;
     static constexpr int TerrainChunkCount =
@@ -846,7 +865,11 @@ public:
                 if (role == WorldRole::Prop || role == WorldRole::Animal
                     || role == WorldRole::Person)
                 {
-                    DrawCommonActor(game, actor);
+                    const auto* person = actor.GetComponent<ActorData<Person>>();
+                    DrawCommonActor(game,
+                                    actor,
+                                    person ? NpcRegionColor(game.map, person->value)
+                                           : Color(1, 1, 1, 0));
                 }
             }
         }
@@ -877,7 +900,7 @@ public:
                         p.y + 16,
                         44,
                         float(npc.health) / npc.MaxHealth(),
-                        Color(.32f, .78f, .48f));
+                        NpcRegionColor(game.map, npc));
                     Text(p.x - 24,
                          p.y + 32,
                          npc.health > 0 ? std::to_wstring(npc.health) + L" / "

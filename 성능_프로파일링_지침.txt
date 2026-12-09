@@ -287,7 +287,7 @@ Authored 이미지는 사전 생성 파일이며 모델 베이크/기존 디스�
 
 2026-10-26 간단한 그림자와 건물 수 감소
 render.simple_shadow_shapes: 작성한 단순 그림자 도형 수(프레임 누적).
-world.buildings_before_reduction: 생성 단계에서 80% 감축 전 실제 건물 수.
+world.buildings_before_reduction: 생성 단계에서 감축 전 실제 건물 수.
 world.buildings_removed: 생성 단계에서 제거한 건물 수.
 기존 presentation.shadows_build_cpu / render.shadows_cpu / render.logical_primitives /
 render.batched_vertices로 CPU 명령 생성·제출 시간과 작업량을 함께 확인한다.
@@ -364,3 +364,20 @@ render.batched_vertices로 CPU 명령 생성·제출 시간과 작업량을 함�
 - 회복 숫자 Actor를 매 프레임 생성하지 않는다. 치료 십자 3개는 환자당 사각형 명령 6개로 표현하며 기존 표현·렌더 명령 카운터에 집계된다.
 - sit/bandage는 기존 제작 리소스의 새 모델 키를 참조한다. 실제 업로드와 메모리 재사용은 기존 authored sprite/model 지표를 사용한다.
 - JSONL CPU 포괄 시간·작업량이며 GPU 실행 시간이나 실측 개선율을 의미하지 않는다. 빌드·검사 실행·게임 실행·실측은 수행하지 않았다.
+
+안전 구역 NPC 색상 표현 (2026-12-09)
+- NPC 의상 색상은 값 기반 DrawCommand.clothingTint로 전달하고 기존 스프라이트 셰이더에서 적용한다.
+- 색상 적용 NPC는 즉시 제출 경로를 사용하므로 기존 배치보다 셰이더 전환·제출 횟수가 증가할 수 있다.
+- 기존 ShaderBinds·DrawCalls 작업량 및 렌더 제출 CPU 시간·전체 GPU 시간의 JSONL 계측을 유지한다.
+- 추가 아틀라스나 프레임별 이미지 생성은 하지 않는다. 성능 실측 및 개선율 주장은 하지 않았다.
+
+캐릭터 자연 회복 (2026-12-09)
+- ActorList의 ID 조회 뷰로 NPC·적만 순회하며 비활성 구역에도 회복을 적용한다. 지형 순회·구역 활성화는 하지 않는다.
+- update.regeneration_cpu는 회복 갱신 CPU 시간이며 GPU 실행 시간과 무관하다.
+- gameplay.regeneration_characters는 처리한 캐릭터 수(사망·완전 회복 포함), gameplay.regeneration_health_restored는 실제 정수 체력 회복량이다. 기존 JSONL summary에 기록한다.
+- 빌드·실행·실측은 수행하지 않았으며 성능 개선율을 주장하지 않는다.
+
+2026-12-09 건물 수 추가 절반 감소
+- 최종 건물 수는 종전 80% 유지 결과의 절반(홀수는 올림)이다.
+- 기존 맵 생성 CPU 시간과 world.buildings_before_reduction·world.buildings_removed JSONL 계측을 유지한다.
+- 감축 전 수에서 제거 수를 빼면 최종 건물 수다. 빌드·실행·성능 실측 및 개선율 주장은 하지 않았다.

@@ -1,4 +1,4 @@
-﻿#include "OpenGLRenderer.h"
+#include "OpenGLRenderer.h"
 #include "RenderResources.h"
 #include "ShaderEffects.h"
 #include "SpriteAssets.h"
@@ -254,7 +254,8 @@ class OpenGLRenderer::Impl
         for (const auto& command : model.commands)
         {
             if (command.model || command.mesh || command.primitive == Primitive::Text
-                || command.primitive == Primitive::Effect || command.flash > 0)
+                || command.primitive == Primitive::Effect || command.flash > 0
+                || command.clothingTint.a > 0)
             {
                 return 0;
             }
@@ -398,16 +399,16 @@ class OpenGLRenderer::Impl
             texture = materials.Get(command.material);
         }
         bool immediate =
-            !Commands().Active() || command.flash > 0 || command.primitive == Primitive::Ring
-            || command.primitive == Primitive::Text || command.primitive == Primitive::Effect
-            || command.primitive == Primitive::Mesh;
+            !Commands().Active() || command.flash > 0 || command.clothingTint.a > 0
+            || command.primitive == Primitive::Ring || command.primitive == Primitive::Text
+            || command.primitive == Primitive::Effect || command.primitive == Primitive::Mesh;
         Apply(command.transform, immediate);
         const auto& a = command.corners[0];
         const auto& b = command.corners[1];
         switch (command.primitive)
         {
             case Primitive::Quad:
-                effects.BeginSprite(command.flash);
+                effects.BeginSprite(command.flash, command.clothingTint);
                 DrawQuad(command, texture);
                 effects.End();
                 break;

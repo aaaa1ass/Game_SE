@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "TutorialGame.h"
 #include <array>
 #include <chrono>
@@ -434,7 +434,7 @@ public:
             }
         }
 
-        // Thin accepted buildings, not placement attempts, to retain 80% of the actual count.
+        // Halve the previous 80% building count, rounding up when it is odd.
         // Removing obstacles opens their floor cells and cannot close an existing route.
         std::vector<size_t> buildingIndices;
         for (size_t index = 0; index < models.size(); ++index)
@@ -445,7 +445,8 @@ public:
             }
         }
         std::shuffle(buildingIndices.begin(), buildingIndices.end(), random);
-        size_t retainedCount = (buildingIndices.size() * 4 + 2) / 5;
+        size_t previousCount = (buildingIndices.size() * 4 + 2) / 5;
+        size_t retainedCount = (previousCount + 1) / 2;
         std::vector<bool> removed(models.size(), false);
         for (size_t index = retainedCount; index < buildingIndices.size(); ++index)
         {

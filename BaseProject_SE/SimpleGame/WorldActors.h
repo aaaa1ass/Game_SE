@@ -1,10 +1,30 @@
-﻿#pragma once
+#pragma once
 #include "SceneGraph.h"
 #include <iterator>
 #include <initializer_list>
+#include <cmath>
 
 namespace tutorial
 {
+// Keep fractional recovery so low maximum health and short frames retain the same rate.
+inline int RegenerateHealth(int& health, int maximum, double& remainder, float dt)
+{
+    if (health <= 0 || health >= maximum)
+    {
+        remainder = 0;
+        return 0;
+    }
+    if (!(dt > 0) || !std::isfinite(dt))
+    {
+        return 0;
+    }
+    remainder += double(maximum) * .01 * double(dt);
+    int amount = int((std::min)(double(maximum - health), std::floor(remainder + 1e-6)));
+    health += amount;
+    remainder = health == maximum ? 0 : (std::max)(0.0, remainder - amount);
+    return amount;
+}
+
 // Compatibility access to a world coordinate. Bound values live ONLY in the Actor transform.
 // Copies are detached values, so render/cache temporaries cannot move the original Actor.
 class Coordinate
@@ -99,6 +119,7 @@ struct Person
     int strength = 0, vitality = 0, guard = 0;
     int unspentPoints = 0;
     int health = 100;
+    double regenerationRemainder = 0;
     float hurtFlash = 0;
     int kills = 0;
     double nextAttackTime = 0;
@@ -212,6 +233,7 @@ struct Enemy
     bool returning = false;
     Point waypoint{0, 0};
     int health = BaseHealth;
+    double regenerationRemainder = 0;
     int maxHealth = BaseHealth;
     bool boss = false;
     float cooldown = 1;
@@ -491,6 +513,12 @@ public:
         : scene(owner),
           role(kind)
     {
+    }
+
+    // ID lookup view includes inactive actors; ownership remains in SceneGraph.
+    const std::vector<game::ActorId>& StoredIds() const
+    {
+        return ids;
     }
 
     ActorList(const ActorList&) = delete;

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -14,6 +14,8 @@
 
 // Fixed metric IDs: hot paths only increment an array, never format strings or write files.
 #define GAME_PERF_COUNTERS(X)                                                                      \
+    X(RegenerationCharacters, "gameplay.regeneration_characters")                                  \
+    X(RegenerationHealthRestored, "gameplay.regeneration_health_restored")                         \
     X(DoctorUpdates, "gameplay.doctor_updates")                                                    \
     X(DoctorPatientCandidates, "gameplay.doctor_patient_candidates")                               \
     X(DoctorHealingUpdates, "gameplay.doctor_healing_updates")                                     \
@@ -130,6 +132,7 @@
     X(Attack, "gameplay.attack")                                                                   \
     X(NpcAttack, "gameplay.npc_attack_cpu")                                                        \
     X(NpcHunt, "update.npc_hunt_cpu")                                                              \
+    X(Regeneration, "update.regeneration_cpu")                                                     \
     X(Doctor, "update.doctor_cpu")                                                                 \
     X(EnemyTargeting, "gameplay.enemy_targeting_cpu")                                              \
     X(EnemyTargetNavigation, "navigation.enemy_target_cpu")                                        \

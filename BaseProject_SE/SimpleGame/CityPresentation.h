@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "TutorialGame.h"
 #include "RenderFrame.h"
 #include <map>
@@ -123,13 +123,18 @@ protected:
         return model;
     }
 
-    void AnimatedAsset(const std::string& name, Point foot, int direction, int index)
+    void AnimatedAsset(const std::string& name,
+                       Point foot,
+                       int direction,
+                       int index,
+                       Color clothingTint = Color(1, 1, 1, 0))
     {
         direction = (std::max)(0, (std::min)(3, direction));
         index = (std::max)(0, (std::min)(7, index));
         float u = index / 8.f, v = 1.f - direction / 4.f;
         render::DrawCommand command;
         command.model = Authored(name, 768, 512);
+        command.clothingTint = clothingTint;
         command.premultiplied = true;
         command.corners = {{{foot.x - 48, foot.y - 108, u, v},
                             {foot.x + 48, foot.y - 108, u + .125f, v},
@@ -379,14 +384,15 @@ protected:
                bool drawMarker = true,
                float attackPhase = -1,
                const char* careClip = nullptr,
-               float careTime = 0)
+               float careTime = 0,
+               Color clothingTint = Color(1, 1, 1, 0))
     {
         Point p = Project(x, y);
         if (kind == 4 && drawMarker)
         {
             Ring(p.x, p.y, 15, 6, Color(.60f, .80f, .75f, .55f));
         }
-        const char* style = kind == 0 || kind == 2 ? "brown" : "gray";
+        const char* style = clothingTint.a == 0 && (kind == 0 || kind == 2) ? "brown" : "gray";
         const char* clip = attackPhase >= 0 ? "attack" : phase != 0 ? "walk" : "idle";
         int index = attackPhase >= 0
                         ? int(attackPhase * 7)
@@ -396,7 +402,11 @@ protected:
             clip = careClip;
             index = int(careTime * 4) % 8;
         }
-        AnimatedAsset(std::string("humanoid_") + style + "_" + clip, p, direction, index);
+        AnimatedAsset(std::string("humanoid_") + style + "_" + clip,
+                      p,
+                      direction,
+                      index,
+                      clothingTint);
     }
 
     void Object(const Prop& p, const Game& game)
@@ -721,7 +731,9 @@ protected:
                              });
     }
 
-    void DrawCommonActor(const Game& game, const game::Actor& actor)
+    void DrawCommonActor(const Game& game,
+                         const game::Actor& actor,
+                         Color clothingTint = Color(1, 1, 1, 0))
     {
         auto role = actor.GetComponent<WorldVisual>()->role;
         BeginActor(game.scene, actor.Id(), true, role == WorldRole::Animal);
@@ -746,7 +758,8 @@ protected:
                       p.treating                          ? "bandage"
                       : p.receivingTreatment && !p.moving ? "sit"
                                                           : nullptr,
-                      p.treating ? p.treatmentTime : game.worldTime);
+                      p.treating ? p.treatmentTime : game.worldTime,
+                      clothingTint);
                 spriteFlash = 0;
             }
         }

@@ -615,6 +615,7 @@ class LevelOne : public Game
         enemy.targetId = game::NoActor;
         enemy.maxHealth = Enemy::BaseHealth + Enemy::BaseHealth * (enemy.level - 1) / 4;
         enemy.health = enemy.maxHealth;
+        enemy.regenerationRemainder = 0;
     }
 
     bool RespawnEnemy(Enemy& enemy)
@@ -1026,6 +1027,7 @@ public:
     game::ActorId attackId = game::NoActor;
     game::ActorId levelUpId = game::NoActor;
     int health = 100;
+    double regenerationRemainder = 0;
     int characterLevel = 1;
     int experience = 0;
     int totalExperience = 0;
@@ -1226,6 +1228,7 @@ public:
         }
         drops.push_back({{map.entrance.x + 1, map.entrance.y + 1}, 1});
         health = 100;
+        regenerationRemainder = 0;
         characterLevel = 1;
         experience = totalExperience = 0;
         strength = vitality = guard = unspentPoints = pointsSpent = 0;
@@ -1287,6 +1290,13 @@ public:
         CollisionWorld::Scope collisionBatch(collisions);
         worldTime += dt;
         elapsed += dt;
+        UpdateCharacterRegeneration(dt, &enemies);
+        {
+            perf::Scope profile(perf::Timer::Regeneration);
+            perf::Count(perf::Counter::RegenerationCharacters);
+            perf::Count(perf::Counter::RegenerationHealthRestored,
+                        RegenerateHealth(health, MaxHealth(), regenerationRemainder, dt));
+        }
         attackCooldown = (std::max)(0.f, attackCooldown - dt);
         attackVisual = (std::max)(0.f, attackVisual - dt);
         circularAttackCooldown = (std::max)(0.f, circularAttackCooldown - dt);
@@ -1361,6 +1371,7 @@ public:
                 if (enteredSafe && enemy.health > 0)
                 {
                     enemy.health = enemy.maxHealth;
+                    enemy.regenerationRemainder = 0;
                     enemy.flash = 0;
                 }
                 const CombatTarget* target = NearestEnemyTarget(enemy, targets);
